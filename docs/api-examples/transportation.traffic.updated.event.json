@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0",
+  "message_id": "0bad006e-6068-4a7a-80f3-f0dc64f009e6",
+  "message_type": "event",
+  "source_module": "transportation",
+  "source_agent_id": "transportation.traffic-monitoring",
+  "target_module": "waste",
+  "correlation_id": "37e43148-29d8-476c-a1e3-12fa9fbe211d",
+  "timestamp": "2026-12-11T20:30:38+02:00",
+  "simulated": true,
+  "payload": {
+    "segment_id": "SEG-DEMO-01",
+    "congestion_state": "high",
+    "observed_at": "2026-12-11T20:30:38+02:00",
+    "valid_until": "2026-12-11T20:45:38+02:00",
+    "road_state_version": 1
+  },
+  "relationship_id": "R06",
+  "event_type": "transportation.traffic.updated",
+  "scenario_id": "SCN-waste-market"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0",
+  "message_id": "262ba478-b9a9-4c92-9f8a-c8355590944e",
+  "message_type": "task_status",
+  "source_module": "water",
+  "source_agent_id": "water.citizen-support",
+  "target_module": "waste",
+  "correlation_id": "8d3aa1ba-3725-478f-9bd7-38effbff6a1c",
+  "timestamp": "2026-12-11T20:30:55+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "water.report.review",
+    "report_id": "RPT-E84F61EA",
+    "report_state": "verified",
+    "reason_code": "OK"
+  },
+  "relationship_id": "R21",
+  "task_id": "c818c46d-449f-4ad1-99bf-e43375140d4b",
+  "status": "completed",
+  "scenario_id": "SCN-drain-report"
+}

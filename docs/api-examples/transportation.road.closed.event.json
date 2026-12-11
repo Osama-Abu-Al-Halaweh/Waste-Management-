@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0",
+  "message_id": "abfdee6a-6cf8-4118-acba-cabf0590dcfe",
+  "message_type": "event",
+  "source_module": "transportation",
+  "source_agent_id": "transportation.road-status",
+  "target_module": "waste",
+  "correlation_id": "37e43148-29d8-476c-a1e3-12fa9fbe211d",
+  "timestamp": "2026-12-11T20:30:38+02:00",
+  "simulated": true,
+  "payload": {
+    "segment_id": "SEG-DEMO-01",
+    "effective_from": "2026-12-11T20:30:38+02:00",
+    "road_state_version": 2,
+    "approval_ref": "APR-T2-2",
+    "effective_until": "2026-12-11T22:30:38+02:00"
+  },
+  "relationship_id": "R06",
+  "event_type": "transportation.road.closed",
+  "scenario_id": "SCN-waste-market"
+}

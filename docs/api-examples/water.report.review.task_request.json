@@ -1,0 +1,22 @@
+{
+  "schema_version": "3.0",
+  "message_id": "e86ae3e1-3b8e-4843-ac9c-228092ae339e",
+  "message_type": "task_request",
+  "source_module": "waste",
+  "source_agent_id": "waste.citizen-reports",
+  "target_module": "water",
+  "correlation_id": "8d3aa1ba-3725-478f-9bd7-38effbff6a1c",
+  "timestamp": "2026-12-11T20:30:54+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "water.report.review",
+    "report_id": "RPT-E84F61EA",
+    "source_ref": "WASTE-REPORT-RPT-E84F61EA",
+    "category": "drain-blocked",
+    "observed_at": "2026-12-11T20:30:54+02:00",
+    "zone_id": "ZONE-DEMO-02"
+  },
+  "relationship_id": "R21",
+  "task_id": "c818c46d-449f-4ad1-99bf-e43375140d4b",
+  "scenario_id": "SCN-drain-report"
+}

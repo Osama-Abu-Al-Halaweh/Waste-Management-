@@ -1,0 +1,18 @@
+{
+  "schema_version": "3.0",
+  "message_id": "541a8245-a340-4058-85c0-00074cb97d87",
+  "message_type": "task_ack",
+  "source_module": "transportation",
+  "source_agent_id": "transportation.transportation-coordination",
+  "target_module": "waste",
+  "correlation_id": "37e43148-29d8-476c-a1e3-12fa9fbe211d",
+  "timestamp": "2026-12-11T20:30:39+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "transportation.route.plan"
+  },
+  "relationship_id": "R06",
+  "task_id": "927bba92-0e2a-480b-a5e4-0eb6f5e71285",
+  "status": "accepted",
+  "scenario_id": "SCN-waste-market"
+}

@@ -1,0 +1,32 @@
+{
+  "_note": "Named fixture records from Shared Technical Reference §9 that Waste uses. Proposed synthetic inputs, not measured facts.",
+  "FIX-MEDWASTE-01": {
+    "facility_id": "FAC-DEMO-01",
+    "pickup_id": "PICKUP-DEMO-01",
+    "waste_type": "sealed_fictional",
+    "quantity_kg": 10,
+    "containers_count": 2,
+    "dedicated_capacity_kg": 20,
+    "note": "2 sealed fictional containers, 10 kg, dedicated mock capacity 20 kg; both approvals required; no ordinary truck."
+  },
+  "FIX-INTAKE-01": {
+    "facility_id": "INTAKE-DEMO-01",
+    "load_id": "LOAD-DEMO-01",
+    "capacity_kg": 50,
+    "approved_organic_kg": 30,
+    "note": "50 kg mock organic capacity; 30 kg approved organic load accepted; mixed/medical material rejected."
+  },
+  "FIX-LEARN-01": {
+    "zone_id": "ZONE-DEMO-01",
+    "material": "organic",
+    "snapshots": [
+      { "dataset_id": "WASTE-DEMO-01", "weight_kg": 40, "window_start": "2026-12-04T09:00:00+02:00", "window_end": "2026-12-04T10:00:00+02:00" },
+      { "dataset_id": "WASTE-DEMO-02", "weight_kg": 55, "window_start": "2026-12-05T09:00:00+02:00", "window_end": "2026-12-05T10:00:00+02:00" }
+    ],
+    "note": "Waste 40 and 55 kg, same group and comparable separate time windows."
+  },
+  "ORGANIC-PICKUP-01": {
+    "capacity_kg": 50,
+    "note": "Waste-owned synthetic organic pickup capacity for R28."
+  }
+}

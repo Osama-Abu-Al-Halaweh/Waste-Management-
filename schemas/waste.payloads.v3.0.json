@@ -1,0 +1,793 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "waste.payloads.v3.0.json",
+  "title": "Waste Management payloads (Integration Pack v3.0)",
+  "description": "Generated from src/contracts.js. \"request\" = event payload or task_request payload; \"result\" = completed task_status payload.",
+  "$defs": {
+    "Point": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      }
+    },
+    "Stop": {
+      "type": "object",
+      "required": [
+        "stop_id",
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "stop_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        }
+      }
+    },
+    "LineString": {
+      "type": "object",
+      "required": [
+        "type",
+        "coordinates"
+      ],
+      "properties": {
+        "type": {
+          "const": "LineString"
+        },
+        "coordinates": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "transportation.route.plan.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "origin",
+        "destination",
+        "mode",
+        "purpose"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "transportation.route.plan"
+        },
+        "origin": {
+          "$ref": "#/$defs/Point"
+        },
+        "destination": {
+          "$ref": "#/$defs/Point"
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Stop"
+          }
+        },
+        "avoid_segment_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "vehicle_capacity_kg": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "transportation.route.plan.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "route_id",
+        "geometry",
+        "eta_s",
+        "road_state_version",
+        "valid_until"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "transportation.route.plan"
+        },
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry": {
+          "$ref": "#/$defs/LineString"
+        },
+        "eta_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "road_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "ordered_stop_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "transportation.road.closed.request": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "effective_from",
+        "road_state_version",
+        "approval_ref",
+        "effective_until"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "road_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "geometry": {
+          "$ref": "#/$defs/LineString"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "transportation.road.reopened.request": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "effective_from",
+        "road_state_version",
+        "approval_ref"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "road_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry": {
+          "$ref": "#/$defs/LineString"
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "transportation.traffic.updated.request": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "congestion_state",
+        "observed_at",
+        "valid_until",
+        "road_state_version"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "congestion_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "road_state_version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "waste.fleet.summary.request": {
+      "type": "object",
+      "required": [
+        "object_id",
+        "sequence",
+        "observed_at",
+        "status"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "waste.fleet.position.request": {
+      "type": "object",
+      "required": [
+        "object_id",
+        "sequence",
+        "observed_at",
+        "status"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "route_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "healthcare.medical_waste.ready.request": {
+      "type": "object",
+      "required": [
+        "pickup_id",
+        "facility_id",
+        "waste_type",
+        "quantity_kg",
+        "containers_count",
+        "ready_at",
+        "approval_ref",
+        "source_ref"
+      ],
+      "properties": {
+        "pickup_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facility_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waste_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "containers_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "waste.medical_waste.collect.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "pickup_id",
+        "facility_id",
+        "approval_ref"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "waste.medical_waste.collect"
+        },
+        "pickup_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facility_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "waste.medical_waste.collect.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "pickup_id",
+        "collection_ref",
+        "collection_state",
+        "approved_at",
+        "source_ref"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "waste.medical_waste.collect"
+        },
+        "pickup_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collection_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collection_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "energy.residue.intake.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "load_id",
+        "material",
+        "weight_kg",
+        "destination_facility_id",
+        "approval_ref"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "energy.residue.intake"
+        },
+        "load_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "destination_facility_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "energy.residue.intake.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "load_id",
+        "accepted_weight_kg",
+        "intake_state",
+        "facility_id",
+        "source_ref"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "energy.residue.intake"
+        },
+        "load_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_weight_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "intake_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facility_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "water.report.review.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "report_id",
+        "source_ref",
+        "category",
+        "observed_at",
+        "zone_id"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "water.report.review"
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "water.report.review.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "report_id",
+        "report_state",
+        "reason_code"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "water.report.review"
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "waste.collection.summary.request": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "zone_id",
+        "material",
+        "weight_kg",
+        "window_start",
+        "window_end",
+        "source_ref",
+        "data_kind"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "emergency.report.review.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "report_id",
+        "source_ref",
+        "category",
+        "observed_at",
+        "reliability"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "emergency.report.review"
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reliability": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "emergency.report.review.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "report_id",
+        "incident_ref",
+        "report_state"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "emergency.report.review"
+        },
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incident_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "report_state": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "emergency.incident.status.request": {
+      "type": "object",
+      "required": [
+        "report_id",
+        "incident_state",
+        "collection_hold",
+        "observed_at"
+      ],
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incident_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collection_hold": {
+          "type": "boolean"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      }
+    },
+    "waste.residue.pickup.request": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "pickup_id",
+        "material",
+        "weight_kg",
+        "pickup_point",
+        "window_start",
+        "window_end"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "waste.residue.pickup"
+        },
+        "pickup_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "material": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weight_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pickup_point": {
+          "$ref": "#/$defs/Point"
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      }
+    },
+    "waste.residue.pickup.result": {
+      "type": "object",
+      "required": [
+        "task_type",
+        "pickup_id",
+        "accepted_weight_kg",
+        "pickup_window_start",
+        "pickup_window_end"
+      ],
+      "properties": {
+        "task_type": {
+          "const": "waste.residue.pickup"
+        },
+        "pickup_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_weight_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pickup_window_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "pickup_window_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+        }
+      }
+    }
+  }
+}

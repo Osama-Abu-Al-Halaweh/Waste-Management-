@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0",
+  "message_id": "3c22b084-893c-44b4-88f5-32f4805fcdc3",
+  "message_type": "event",
+  "source_module": "emergency",
+  "source_agent_id": "emergency.crisis-coordination",
+  "target_module": "waste",
+  "correlation_id": "cd6b31e5-37cc-4a1b-a081-83987485337a",
+  "timestamp": "2026-12-11T20:30:49+02:00",
+  "simulated": true,
+  "payload": {
+    "report_id": "RPT-9A16E631",
+    "incident_state": "responding",
+    "collection_hold": true,
+    "observed_at": "2026-12-11T20:30:49+02:00"
+  },
+  "relationship_id": "R26",
+  "event_type": "emergency.incident.status",
+  "incident_id": "INC-20261211-0001",
+  "scenario_id": "SCN-bin-smoke"
+}

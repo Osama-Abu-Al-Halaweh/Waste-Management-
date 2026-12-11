@@ -1,0 +1,17 @@
+{
+  "name": "palestine-smart-waste",
+  "version": "0.1.0",
+  "description": "Smart City Multi-Agent Ecosystem - Waste Management module (module_id: waste), Integration Pack v3.0",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "reset": "node -e \"require('fs').rmSync('data/waste.db',{force:true});require('fs').rmSync('data/waste.db-wal',{force:true});require('fs').rmSync('data/waste.db-shm',{force:true});console.log('database removed; it will be re-seeded on next start')\"",
+    "schemas": "node tools/generate-schemas.js",
+    "examples": "node tools/export-examples.js"
+  }
+}

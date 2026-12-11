@@ -1,0 +1,23 @@
+{
+  "schema_version": "3.0",
+  "message_id": "391f817e-13cf-4602-8fdb-9c2e2c44745d",
+  "message_type": "task_status",
+  "source_module": "energy",
+  "source_agent_id": "energy.energy-optimization",
+  "target_module": "waste",
+  "correlation_id": "99374ce1-0b78-41fb-975c-32a1329d06ed",
+  "timestamp": "2026-12-11T20:30:59+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "energy.residue.intake",
+    "load_id": "LOAD-DEMO-01",
+    "accepted_weight_kg": 30,
+    "intake_state": "simulated_accepted",
+    "facility_id": "INTAKE-DEMO-01",
+    "source_ref": "FIX-INTAKE-01"
+  },
+  "relationship_id": "R17",
+  "task_id": "e241e228-b7a6-4041-9f26-7efad4866878",
+  "status": "completed",
+  "scenario_id": "SCN-organic-intake"
+}

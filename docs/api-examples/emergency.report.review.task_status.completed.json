@@ -1,0 +1,23 @@
+{
+  "schema_version": "3.0",
+  "message_id": "a2cfa158-2963-454b-9ad4-d8b7e5e5e035",
+  "message_type": "task_status",
+  "source_module": "emergency",
+  "source_agent_id": "emergency.intake-assessment",
+  "target_module": "waste",
+  "correlation_id": "cd6b31e5-37cc-4a1b-a081-83987485337a",
+  "timestamp": "2026-12-11T20:30:49+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "emergency.report.review",
+    "report_id": "RPT-9A16E631",
+    "incident_ref": "INC-20261211-0001",
+    "report_state": "verified"
+  },
+  "relationship_id": "R26",
+  "task_id": "77bd65d7-d4bd-4caa-bde0-2045e5d7881a",
+  "incident_id": "INC-20261211-0001",
+  "status": "completed",
+  "priority": "P2",
+  "scenario_id": "SCN-bin-smoke"
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": "3.0",
+  "message_id": "f7a672eb-5a42-4d63-9af8-66048085e657",
+  "message_type": "task_status",
+  "source_module": "transportation",
+  "source_agent_id": "transportation.transportation-coordination",
+  "target_module": "waste",
+  "correlation_id": "37e43148-29d8-476c-a1e3-12fa9fbe211d",
+  "timestamp": "2026-12-11T20:30:40+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "transportation.route.plan",
+    "route_id": "ROUTE-927BBA92",
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          35.085,
+          31.545
+        ],
+        [
+          35.0972,
+          31.5317
+        ],
+        [
+          35.0986,
+          31.5294
+        ],
+        [
+          35.1,
+          31.53
+        ],
+        [
+          35.085,
+          31.545
+        ]
+      ]
+    },
+    "eta_s": 901,
+    "road_state_version": 2,
+    "valid_until": "2026-12-11T20:45:40+02:00",
+    "ordered_stop_ids": [
+      "BIN-DEMO-04",
+      "BIN-DEMO-03",
+      "BIN-DEMO-01"
+    ]
+  },
+  "relationship_id": "R06",
+  "task_id": "927bba92-0e2a-480b-a5e4-0eb6f5e71285",
+  "status": "completed",
+  "scenario_id": "SCN-waste-market"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "3.0",
+  "message_id": "0a584b1a-1291-4de9-8ac7-d1654b1595e0",
+  "message_type": "event",
+  "source_module": "healthcare",
+  "source_agent_id": "healthcare.preparation-handover",
+  "target_module": "waste",
+  "correlation_id": "3501bfd6-54eb-4f88-b8f3-990f09d07660",
+  "timestamp": "2026-12-11T20:30:56+02:00",
+  "simulated": true,
+  "payload": {
+    "pickup_id": "PICKUP-DEMO-01",
+    "facility_id": "FAC-DEMO-01",
+    "waste_type": "sealed_fictional",
+    "quantity_kg": 10,
+    "containers_count": 2,
+    "ready_at": "2026-12-11T20:30:56+02:00",
+    "approval_ref": "APR-H5-DEMO-01",
+    "source_ref": "FIX-MEDWASTE-01"
+  },
+  "relationship_id": "R12",
+  "event_type": "healthcare.medical_waste.ready",
+  "scenario_id": "SCN-medical-waste"
+}

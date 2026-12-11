@@ -1,0 +1,24 @@
+{
+  "schema_version": "3.0",
+  "message_id": "6571ee4f-1a8a-47a5-a772-327983f9faf5",
+  "message_type": "event",
+  "source_module": "waste",
+  "source_agent_id": "waste.route-planning",
+  "target_module": "platform",
+  "correlation_id": "37e43148-29d8-476c-a1e3-12fa9fbe211d",
+  "timestamp": "2026-12-11T20:30:40+02:00",
+  "simulated": true,
+  "payload": {
+    "object_id": "TRUCK-DEMO-01",
+    "sequence": 1,
+    "observed_at": "2026-12-11T20:30:40+02:00",
+    "status": "en_route",
+    "route_id": "ROUTE-927BBA92"
+  },
+  "event_type": "waste.fleet.position",
+  "scenario_id": "SCN-waste-market",
+  "location": {
+    "lat": 31.545,
+    "lon": 35.085
+  }
+}

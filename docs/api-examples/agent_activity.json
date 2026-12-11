@@ -1,0 +1,17 @@
+{
+  "schema_version": "3.0",
+  "message_id": "2184b566-ef0b-45bd-9dd1-93b2a20df0cc",
+  "message_type": "agent_activity",
+  "source_module": "waste",
+  "source_agent_id": "waste.prediction",
+  "target_module": "platform",
+  "correlation_id": "a69bf6c0-1da3-40c5-a549-79dc7d76b988",
+  "timestamp": "2026-12-11T20:31:00+02:00",
+  "simulated": true,
+  "payload": {
+    "action": "forecast",
+    "summary": "forecasting fill for all containers (horizon 4 h)"
+  },
+  "status": "active",
+  "scenario_id": "SCN-waste-market"
+}

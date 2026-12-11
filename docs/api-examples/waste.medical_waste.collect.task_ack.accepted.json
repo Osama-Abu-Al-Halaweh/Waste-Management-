@@ -1,0 +1,19 @@
+{
+  "schema_version": "3.0",
+  "message_id": "1f14d56d-7547-47b6-b8e0-91b254a0530a",
+  "message_type": "task_ack",
+  "source_module": "waste",
+  "source_agent_id": "waste.coordination",
+  "target_module": "healthcare",
+  "correlation_id": "3501bfd6-54eb-4f88-b8f3-990f09d07660",
+  "timestamp": "2026-12-11T20:30:57+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "waste.medical_waste.collect"
+  },
+  "relationship_id": "R12",
+  "task_id": "72ee9bad-877d-4364-b88b-607b401ad985",
+  "status": "accepted",
+  "priority": "P2",
+  "scenario_id": "SCN-medical-waste"
+}

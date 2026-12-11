@@ -1,0 +1,24 @@
+{
+  "schema_version": "3.0",
+  "message_id": "5dd45988-3da1-463c-bff1-bd02d7c892b1",
+  "message_type": "event",
+  "source_module": "waste",
+  "source_agent_id": "waste.coordination",
+  "target_module": "education",
+  "correlation_id": "9c1f2323-b9ed-4a1f-95f9-e960b14dc990",
+  "timestamp": "2026-12-11T20:30:48+02:00",
+  "simulated": true,
+  "payload": {
+    "dataset_id": "WASTE-DEMO-01",
+    "zone_id": "ZONE-DEMO-01",
+    "material": "organic",
+    "weight_kg": 40,
+    "window_start": "2026-12-04T09:00:00+02:00",
+    "window_end": "2026-12-04T10:00:00+02:00",
+    "source_ref": "FIX-LEARN-01",
+    "data_kind": "observed"
+  },
+  "relationship_id": "R24",
+  "event_type": "waste.collection.summary",
+  "scenario_id": "SCN-waste-learning"
+}

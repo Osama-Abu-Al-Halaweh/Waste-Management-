@@ -1,0 +1,20 @@
+{
+  "schema_version": "3.0",
+  "message_id": "7a708435-05e2-4bf8-acdc-489d659888ac",
+  "message_type": "event",
+  "source_module": "transportation",
+  "source_agent_id": "transportation.road-status",
+  "target_module": "waste",
+  "correlation_id": "cae99836-474b-400b-b2dd-6cfc89652d86",
+  "timestamp": "2026-12-11T20:30:44+02:00",
+  "simulated": true,
+  "payload": {
+    "segment_id": "SEG-DEMO-01",
+    "effective_from": "2026-12-11T20:30:44+02:00",
+    "road_state_version": 5,
+    "approval_ref": "APR-T2-5"
+  },
+  "relationship_id": "R06",
+  "event_type": "transportation.road.reopened",
+  "scenario_id": "SCN-water-road-01"
+}

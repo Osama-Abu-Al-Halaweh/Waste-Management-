@@ -1,0 +1,21 @@
+{
+  "schema_version": "3.0",
+  "message_id": "12413f85-4c0b-4e1c-8a2c-65eb5f517654",
+  "message_type": "task_request",
+  "source_module": "healthcare",
+  "source_agent_id": "healthcare.preparation-handover",
+  "target_module": "waste",
+  "correlation_id": "3501bfd6-54eb-4f88-b8f3-990f09d07660",
+  "timestamp": "2026-12-11T20:30:57+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "waste.medical_waste.collect",
+    "pickup_id": "PICKUP-DEMO-01",
+    "facility_id": "FAC-DEMO-01",
+    "approval_ref": "APR-H5-DEMO-01"
+  },
+  "relationship_id": "R12",
+  "task_id": "72ee9bad-877d-4364-b88b-607b401ad985",
+  "priority": "P2",
+  "scenario_id": "SCN-medical-waste"
+}

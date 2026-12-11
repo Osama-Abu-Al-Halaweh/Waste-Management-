@@ -1,0 +1,19 @@
+{
+  "schema_version": "3.0",
+  "message_id": "239f9061-da68-432c-8cea-4acc7ef222ef",
+  "message_type": "task_ack",
+  "source_module": "waste",
+  "source_agent_id": "waste.coordination",
+  "target_module": "agriculture",
+  "correlation_id": "0eda6e94-17f1-4b72-81c6-86729ddd9b86",
+  "timestamp": "2026-12-11T20:30:59+02:00",
+  "simulated": true,
+  "payload": {
+    "task_type": "waste.residue.pickup",
+    "reason_code": "INVALID_INPUT"
+  },
+  "relationship_id": "R28",
+  "task_id": "f8f1863d-1291-4906-bd6b-cea0518a6cfc",
+  "status": "rejected",
+  "scenario_id": "SCN-organic-intake"
+}
