@@ -39,7 +39,7 @@ const I18N = {
     'in.horizon': 'Horizon / Eid mode', 'in.t5': 'T5 answer (mock)', 'in.on': 'on', 'in.off': 'off', 'in.priority': 'B3 priority', 'in.not_selected': 'not selected', 'in.full_in': 'full in {h} h',
     'cmp.match': '✔ Actual result matches the expected result', 'cmp.differ': '✘ Actual result differs from the expected result', 'cmp.field': 'Field', 'cmp.expected': 'Expected', 'cmp.actual': 'Actual',
     'cmp.manual': 'This input has no "expected" block (manual entry). The badge above compares it with the last JSON run.',
-    'eq.badge': 'JSON ({id}) vs manual: inputs {inputs} · decision {decision}', 'eq.same': 'same', 'eq.different': 'different', 'eq.none': 'Run the same inputs as JSON and manually to compare.',
+    'eq.badge': 'JSON ({id}) vs manual: inputs {inputs} · decision {decision}', 'eq.same': 'same', 'eq.different': 'different', 'eq.same_f': 'same', 'eq.different_f': 'different', 'eq.none': 'Run the same inputs as JSON and manually to compare.',
     'ag.none': 'did not take part', 'ag.flow': 'Workflow & partner links', 'ag.flow_note': 'lines light up when agents exchange data', 'ag.feed': 'Activity feed', 'ag.all': 'All agents',
     'ag.platform_note': 'every step → platform (Global Agent Network) as agent_activity',
     'msg.dir': 'Dir', 'msg.contract': 'Contract', 'msg.type': 'Type', 'msg.partner': 'Partner', 'msg.status': 'Status', 'msg.outcome': 'Outcome', 'msg.out': '⬆ out', 'msg.in': '⬇ in', 'msg.time': 'Time',
@@ -108,7 +108,7 @@ const I18N = {
     'in.horizon': 'الأفق / وضع العيد', 'in.t5': 'رد T5 (تجريبي)', 'in.on': 'مفعّل', 'in.off': 'معطّل', 'in.priority': 'أولوية B3', 'in.not_selected': 'غير مختارة', 'in.full_in': 'تمتلئ خلال {h} ساعة',
     'cmp.match': '✔ النتيجة الفعلية تطابق النتيجة المتوقعة', 'cmp.differ': '✘ النتيجة الفعلية تختلف عن المتوقعة', 'cmp.field': 'الحقل', 'cmp.expected': 'المتوقع', 'cmp.actual': 'الفعلي',
     'cmp.manual': 'هذا الإدخال اليدوي لا يحتوي على "expected". الشارة في الأعلى تقارنه بآخر تشغيل JSON.',
-    'eq.badge': 'JSON ({id}) مقابل اليدوي: المدخلات {inputs} · القرار {decision}', 'eq.same': 'متطابق', 'eq.different': 'مختلف', 'eq.none': 'شغّل نفس المدخلات كملف JSON ويدوياً للمقارنة.',
+    'eq.badge': 'JSON ({id}) مقابل اليدوي: المدخلات {inputs} · القرار {decision}', 'eq.same': 'متطابق', 'eq.different': 'مختلف', 'eq.same_f': 'متطابقة', 'eq.different_f': 'مختلفة', 'eq.none': 'شغّل نفس المدخلات كملف JSON ويدوياً للمقارنة.',
     'ag.none': 'لم يشارك', 'ag.flow': 'سير العمل والربط مع الشركاء', 'ag.flow_note': 'الخطوط تضيء عندما يتبادل الوكلاء البيانات', 'ag.feed': 'سجل النشاط', 'ag.all': 'كل الوكلاء',
     'ag.platform_note': 'كل خطوة ← المنصة (شبكة الوكلاء العامة) كـ agent_activity',
     'msg.dir': 'الاتجاه', 'msg.contract': 'العقد', 'msg.type': 'النوع', 'msg.partner': 'الشريك', 'msg.status': 'الحالة', 'msg.outcome': 'النتيجة', 'msg.out': '⬆ صادر', 'msg.in': '⬇ وارد', 'msg.time': 'الوقت',
@@ -137,7 +137,7 @@ const I18N = {
     'sc.flow': 'سير العمل:', 'sc.accept': 'شرط القبول:', 'sc.failure': 'مسار الفشل:', 'sc.run_ok': '▶ تشغيل النجاح', 'sc.run_fail': '▶ تشغيل الفشل',
     'sc.running': 'جارٍ التشغيل… راقب تبويب الوكلاء والخريطة.', 'sc.not_run': 'لم يُشغّل بعد.', 'sc.passed': 'ناجح', 'sc.failed': 'فاشل', 'sc.success': 'نجاح', 'sc.failure_v': 'فشل',
     'err.json': 'الملف ليس JSON صالحاً{where}. لم يتغير أي شيء؛ النتيجة السابقة باقية.', 'err.where': ' في السطر {l}، العمود {c}',
-    'err.case': 'في الحالة {n} مشكلة. لم يتغير أي شيء؛ النتيجة السابقة باقية.',
+    'err.case': 'عدد المشاكل في الحالة: {n}. لم يتغير أي شيء؛ النتيجة السابقة باقية.',
   },
 };
 

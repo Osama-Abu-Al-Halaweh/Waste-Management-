@@ -228,7 +228,7 @@ function renderCase(r) {
 
 function renderEquivalence(eq) {
   $('#caseEquiv').innerHTML = eq
-    ? `<span class="badge ${eq.same_decision ? '' : 'red'}">${t('eq.badge', { id: esc(eq.json_case_id), inputs: eq.same_inputs ? t('eq.same') : t('eq.different'), decision: eq.same_decision ? `${t('eq.same')} ✔` : `${t('eq.different')} ✘` })}</span>`
+    ? `<span class="badge ${eq.same_decision ? '' : 'red'}">${t('eq.badge', { id: esc(eq.json_case_id), inputs: eq.same_inputs ? t('eq.same_f') : t('eq.different_f'), decision: eq.same_decision ? `${t('eq.same')} ✔` : `${t('eq.different')} ✘` })}</span>`
     : `<span class="muted">${t('eq.none')}</span>`;
 }
 
