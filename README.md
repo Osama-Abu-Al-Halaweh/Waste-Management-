@@ -20,9 +20,10 @@ contributions: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 | | |
 |---|---|
 | Repository | https://github.com/Osama-Abu-Al-Halaweh/Waste-Management- (**public**, no access request needed) |
-| Release tag for review | **`v2.0.0`** → [Releases](https://github.com/Osama-Abu-Al-Halaweh/Waste-Management-/releases) |
-| Code commit the evidence was generated from | **`a274ce55fb2833f42a3c6b706be8d02f2f442f5b`** (the tag adds only evidence, screenshots, docs and a `.gitignore` exception for the evidence logs on top of it) |
+| Release tag for review | **`v2.1.0`** → [Releases](https://github.com/Osama-Abu-Al-Halaweh/Waste-Management-/releases) (previous: `v2.0.0`) |
+| Code commit the evidence was generated from | **`fda4d70d9d48b9c4fbb8c594abe77fce4c02852e`** (the tag adds only evidence, screenshots and docs on top of it) |
 | Demo | local (below); the version and commit are shown in the page header and in every run log |
+| Language | **English / العربية** — button at the top right switches the whole interface; Arabic is right-to-left |
 
 ## 2. Start it (tested)
 
@@ -36,10 +37,11 @@ cd Waste-Management-
 node server.js            # Windows: or double-click start.bat
 ```
 
-Open **http://localhost:4007** → tab **▶ Case Runner**.
+Open **http://localhost:4007** → tab **▶ Case Runner**. Press **عربي** (top right) for the Arabic interface,
+**English** to switch back; the browser remembers the choice.
 
 ```bash
-npm test                                   # 35 automated tests (PowerShell: npm.cmd test)
+npm test                                   # 36 automated tests (PowerShell: npm.cmd test)
 npm run case -- cases/scenario_success.json   # run a case file against the running server (CLI)
 npm run evidence                           # regenerate docs/TEST_RESULTS.md and docs/evidence/
 npm run reset                              # delete the local database (re-seeded on next start)
@@ -55,10 +57,11 @@ Everything below happens on the **▶ Case Runner** tab. Scenario: **SCN-waste-m
 | 2 | Choose `scenario_success.json` → **Load** → **▶ Run JSON case** | **Route accepted**: BIN-DEMO-01/03/04, 585/600 kg, SEG-DEMO-01 avoided, crew assigned |
 | 3 | Choose `scenario_duplicate_stop.json` → Load → Run | **Route rejected · INVALID_INPUT**. *Repeated stop: BIN-DEMO-03 × 2* (red chip), *why* (every stop must appear exactly once), *what happens next* (B4 asks T5 once more; truck stays at the depot) and attempt 2 accepted |
 | 4 | Choose `scenario_unavailable.json` → Load → Run | **No route: service unavailable · SERVICE_UNAVAILABLE**; no truck dispatched, stops stay as a pending collection |
-| 5 | **Copy inputs to manual form** → **▶ Run manual entry** (or type the values yourself) | Same decision; badge *JSON vs manual: inputs same · decision same ✔* |
+| 5 | **Copy inputs to manual form** → **▶ Run manual entry** (or type the values yourself) | Same decision; badge *JSON vs manual: inputs same · decision same ✔* (the badge pairs runs that used the same inputs; for a case not yet run both ways it shows a hint instead) |
 | 6 | **Upload .json** → `cases/invalid/scenario_malformed.json` → Run | Red error *INVALID_JSON … line 8, column 5*; the previous result stays on screen, nothing changed |
 | 7 | Load any valid case → Run | Runs normally after the bad file |
 | 8 | `cases/invalid/scenario_missing_fields.json` | *INVALID_CASE* with the list of bad fields |
+| 9 | Press **عربي** and repeat any step | Same decisions; labels, outcome, reason and next step in Arabic. IDs, contracts and JSON stay as sent |
 
 Each result shows the **loaded inputs**, the **five agents and their actions** in order, the **partner messages**
 (click a row for the full envelope), the **outcome and reason**, **expected vs actual**, and a **Download run log** link.
@@ -77,7 +80,7 @@ clock), so the time of day never changes the outcome. Before every run the modul
 through T2 events), so cases can run in any order. Format: [`schemas/case.v1.json`](schemas/case.v1.json).
 With the live Hub, `transportation_response` is ignored and the real T5 answers.
 
-### Expected vs actual (from commit `a274ce5`)
+### Expected vs actual (from commit `fda4d70`)
 
 | Case | Expected | Actual | Result |
 |---|---|---|---|
@@ -89,7 +92,7 @@ With the live Hub, `transportation_response` is ignored and the real T5 answers.
 | manual entry = JSON | same decision for the same inputs (3 cases) | same | ✅ |
 
 Full table, run logs and transcript: **[docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)** ·
-screenshots: **[docs/screenshots/](docs/screenshots/)**.
+screenshots: **[docs/screenshots/](docs/screenshots/)** (01–09 English, 10–12 Arabic).
 
 ## 4. The five agents
 
@@ -220,7 +223,7 @@ public/                               dashboard (HTML/CSS/JS), Leaflet in public
 data/fixtures/                        synthetic Hebron data + shared fixtures
 schemas/                              JSON Schema: envelope, Waste payloads, case files
 docs/                                 TEST_RESULTS, evidence/, screenshots/, API_EXAMPLES, INTEGRATION_HANDOFF
-tests/                                node:test suites (35 tests)
+tests/                                node:test suites (36 tests)
 tools/                                evidence generator, CLI case runner, schema/example generators
 ```
 

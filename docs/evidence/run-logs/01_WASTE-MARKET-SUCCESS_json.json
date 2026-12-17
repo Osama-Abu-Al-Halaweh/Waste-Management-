@@ -1,5 +1,5 @@
 {
-  "run_id": "a4066e5c-3fed-4790-8c8f-2b1a253f928c",
+  "run_id": "762e7f6e-678c-40d1-b496-4bcd69fc8ad0",
   "source": "json",
   "file_name": "scenario_success.json",
   "case_id": "WASTE-MARKET-SUCCESS",
@@ -9,14 +9,14 @@
   "hub_mode": "mock",
   "version": {
     "app": "palestine-smart-waste",
-    "version": "2.0.0",
-    "commit": "a274ce55fb2833f42a3c6b706be8d02f2f442f5b",
-    "commit_short": "a274ce5"
+    "version": "2.1.0",
+    "commit": "fda4d70d9d48b9c4fbb8c594abe77fce4c02852e",
+    "commit_short": "fda4d70"
   },
   "simulation_time": "2026-12-05T10:42:00+02:00",
-  "started_at": "2026-12-17T22:10:59.957Z",
-  "finished_at": "2026-12-17T22:11:01.466Z",
-  "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+  "started_at": "2026-12-17T23:07:35.411Z",
+  "finished_at": "2026-12-17T23:07:36.924Z",
+  "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
   "inputs": {
     "truck": {
       "truck_id": "TRUCK-DEMO-01",
@@ -80,7 +80,7 @@
     }
   ],
   "resident_report": {
-    "report_id": "RPT-158BE80E",
+    "report_id": "RPT-4DE653C1",
     "category": "overflowing",
     "bin_id": "BIN-DEMO-01",
     "report_state": "received",
@@ -252,21 +252,21 @@
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "report_received",
-          "summary": "RPT-158BE80E: overflowing at BIN-DEMO-01",
+          "summary": "RPT-4DE653C1: overflowing at BIN-DEMO-01",
           "counterpart_agent_id": null
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "sending",
           "action": "local_handoff",
-          "summary": "RPT-158BE80E (overflowing) needs follow-up",
+          "summary": "RPT-4DE653C1 (overflowing) needs follow-up",
           "counterpart_agent_id": "waste.coordination"
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "idle",
           "action": "report_done",
-          "summary": "RPT-158BE80E handled",
+          "summary": "RPT-4DE653C1 handled",
           "counterpart_agent_id": null
         }
       ]
@@ -373,14 +373,14 @@
           "at": "2026-12-05T10:42:01+02:00",
           "status": "completed",
           "action": "validate_route",
-          "summary": "route ROUTE-54201032 OK: BIN-DEMO-04 -> BIN-DEMO-03 -> BIN-DEMO-01 (ETA 15 min, road v2)",
+          "summary": "route ROUTE-E061CB1B OK: BIN-DEMO-04 -> BIN-DEMO-03 -> BIN-DEMO-01 (ETA 15 min, road v2)",
           "counterpart_agent_id": null
         },
         {
           "at": "2026-12-05T10:42:01+02:00",
           "status": "sending",
           "action": "local_handoff",
-          "summary": "route ROUTE-54201032 ready for crew",
+          "summary": "route ROUTE-E061CB1B ready for crew",
           "counterpart_agent_id": "waste.coordination"
         }
       ]
@@ -416,28 +416,28 @@
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "local_receive",
-          "summary": "RPT-158BE80E (overflowing) needs follow-up",
+          "summary": "RPT-4DE653C1 (overflowing) needs follow-up",
           "counterpart_agent_id": "waste.citizen-reports"
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "report_followup",
-          "summary": "RPT-158BE80E: BIN-DEMO-01 added to next collection",
+          "summary": "RPT-4DE653C1: BIN-DEMO-01 added to next collection",
           "counterpart_agent_id": null
         },
         {
           "at": "2026-12-05T10:42:01+02:00",
           "status": "processing",
           "action": "local_receive",
-          "summary": "route ROUTE-54201032 ready for crew",
+          "summary": "route ROUTE-E061CB1B ready for crew",
           "counterpart_agent_id": "waste.route-planning"
         },
         {
           "at": "2026-12-05T10:42:01+02:00",
           "status": "active",
           "action": "assign_crew",
-          "summary": "CREW-DEMO-01 assigned to ROUTE-54201032 on TRUCK-DEMO-01 (simulated crew task)",
+          "summary": "CREW-DEMO-01 assigned to ROUTE-E061CB1B on TRUCK-DEMO-01 (simulated crew task)",
           "counterpart_agent_id": null
         }
       ]
@@ -455,12 +455,12 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "b8d58d81-71f8-4b30-94c0-3aec16c40cf2",
+        "message_id": "6ce203f9-d2a4-42b6-b53f-7e16f02103ba",
         "message_type": "event",
         "source_module": "transportation",
         "source_agent_id": "transportation.road-status",
         "target_module": "waste",
-        "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+        "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
@@ -486,12 +486,12 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "77d57ade-fdbc-4046-81e6-d616a4f7ea29",
+        "message_id": "cf9db34b-974b-41c7-a43e-29b8f0cb6636",
         "message_type": "task_request",
         "source_module": "waste",
         "source_agent_id": "waste.route-planning",
         "target_module": "transportation",
-        "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+        "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
@@ -529,7 +529,7 @@
           ]
         },
         "relationship_id": "R06",
-        "task_id": "54201032-f22e-4aa7-915d-517bc5f0b3c1",
+        "task_id": "e061cb1b-1bf6-44a4-a794-ed54a8ef49b4",
         "scenario_id": "SCN-waste-market"
       }
     },
@@ -544,19 +544,19 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "11fc01fc-1ff3-4587-8c32-339ab8243ddf",
+        "message_id": "7cd2e564-6e09-4ead-b4cc-1d744a868cb8",
         "message_type": "task_ack",
         "source_module": "transportation",
         "source_agent_id": "transportation.transportation-coordination",
         "target_module": "waste",
-        "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+        "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
           "task_type": "transportation.route.plan"
         },
         "relationship_id": "R06",
-        "task_id": "54201032-f22e-4aa7-915d-517bc5f0b3c1",
+        "task_id": "e061cb1b-1bf6-44a4-a794-ed54a8ef49b4",
         "status": "accepted",
         "scenario_id": "SCN-waste-market"
       }
@@ -572,17 +572,17 @@
       "at": "2026-12-05T10:42:01+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "a0a15652-ae5d-441f-a552-754bf9c9a659",
+        "message_id": "d92e8f16-c8b5-4d8e-b723-18d9821793e5",
         "message_type": "task_status",
         "source_module": "transportation",
         "source_agent_id": "transportation.transportation-coordination",
         "target_module": "waste",
-        "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+        "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
         "timestamp": "2026-12-05T10:42:01+02:00",
         "simulated": true,
         "payload": {
           "task_type": "transportation.route.plan",
-          "route_id": "ROUTE-54201032",
+          "route_id": "ROUTE-E061CB1B",
           "geometry": {
             "type": "LineString",
             "coordinates": [
@@ -618,7 +618,7 @@
           ]
         },
         "relationship_id": "R06",
-        "task_id": "54201032-f22e-4aa7-915d-517bc5f0b3c1",
+        "task_id": "e061cb1b-1bf6-44a4-a794-ed54a8ef49b4",
         "status": "completed",
         "scenario_id": "SCN-waste-market"
       }
@@ -634,12 +634,12 @@
       "at": "2026-12-05T10:42:01+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "80269573-a2e6-4de6-915f-b3fd073a380c",
+        "message_id": "6d80c621-c2b4-4327-9c2b-375df50dad65",
         "message_type": "event",
         "source_module": "waste",
         "source_agent_id": "waste.route-planning",
         "target_module": "transportation",
-        "correlation_id": "2b979eab-c1e9-4650-bd97-b1fec043c163",
+        "correlation_id": "10e16b01-3d45-47d5-b63f-1ed2fd981e0b",
         "timestamp": "2026-12-05T10:42:01+02:00",
         "simulated": true,
         "payload": {
@@ -647,7 +647,7 @@
           "sequence": 1,
           "observed_at": "2026-12-05T10:42:01+02:00",
           "status": "en_route",
-          "route_id": "ROUTE-54201032"
+          "route_id": "ROUTE-E061CB1B"
         },
         "relationship_id": "R06",
         "event_type": "waste.fleet.summary",
@@ -663,7 +663,7 @@
     "decision": "ROUTE_ACCEPTED",
     "reason_code": null,
     "reason": "Every requested stop appears exactly once, the route uses road version 2 and avoids SEG-DEMO-01, and the planned load 585 kg is within 600 kg.",
-    "route_id": "ROUTE-54201032",
+    "route_id": "ROUTE-E061CB1B",
     "requested_stop_ids": [
       "BIN-DEMO-01",
       "BIN-DEMO-03",
@@ -682,9 +682,9 @@
     "avoid_segment_ids": [
       "SEG-DEMO-01"
     ],
-    "next_action": "B5 assigns CREW-DEMO-01 to ROUTE-54201032; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s.",
+    "next_action": "B5 assigns CREW-DEMO-01 to ROUTE-E061CB1B; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s.",
     "final_decision": "ROUTE_ACCEPTED",
-    "final_route_id": "ROUTE-54201032",
+    "final_route_id": "ROUTE-E061CB1B",
     "final_ordered_stop_ids": [
       "BIN-DEMO-04",
       "BIN-DEMO-03",
@@ -694,7 +694,7 @@
       {
         "attempt": 1,
         "at": "2026-12-05T10:42:01+02:00",
-        "task_id": "54201032-f22e-4aa7-915d-517bc5f0b3c1",
+        "task_id": "e061cb1b-1bf6-44a4-a794-ed54a8ef49b4",
         "requested_stop_ids": [
           "BIN-DEMO-01",
           "BIN-DEMO-03",
@@ -709,7 +709,7 @@
         "retry": false,
         "decision": "ROUTE_ACCEPTED",
         "reason_code": null,
-        "route_id": "ROUTE-54201032",
+        "route_id": "ROUTE-E061CB1B",
         "ordered_stop_ids": [
           "BIN-DEMO-04",
           "BIN-DEMO-03",
@@ -718,7 +718,7 @@
         "eta_s": 901,
         "road_state_version": 2,
         "reason": "Every requested stop appears exactly once, the route uses road version 2 and avoids SEG-DEMO-01, and the planned load 585 kg is within 600 kg.",
-        "next_action": "B5 assigns CREW-DEMO-01 to ROUTE-54201032; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s."
+        "next_action": "B5 assigns CREW-DEMO-01 to ROUTE-E061CB1B; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s."
       }
     ]
   },

@@ -6,7 +6,7 @@ For the Management / Integration team. Contract source: Shared Technical Referen
 
 | | |
 |---|---|
-| Release | `v2.0.0` (code commit `a274ce5`) |
+| Release | `v2.1.0` (code commit `fda4d70`) |
 | Start | `node server.js` (Node ≥ 22.13, no install) · port `4007` (`PORT`) |
 | Health | `GET /health` → `{"status":"ok","version":"3.0","time":"…"}` |
 | Push delivery (optional) | `POST /v1/webhook` with one envelope · header `X-API-Key: <WEBHOOK_KEY>` if set · `200` received / duplicate, `400` invalid, `409` conflicting `message_id` |
