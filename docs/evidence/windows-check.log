@@ -1,0 +1,39 @@
+Windows laptop check (startup instructions) - 2026-12-18
+Node.js 24.22.1 on Windows, folder started with `node server.js`, existing data/waste.db left by an earlier run.
+Cases sent with `node tools/run-case.js <file>` to the running server (same endpoint as the UI).
+The folder was a plain copy (not a git checkout), so the commit shows as n/a; code = commit a274ce5.
+
+WASTE-MARKET-DUPLICATE-STOP  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_REJECTED (INVALID_INPUT)
+repeated : BIN-DEMO-03
+reason   : Route ROUTE-EB060BA7 rejected: stop BIN-DEMO-03 appears 2 times. Every requested stop must appear exactly once, on the current road version, within truck capacity (R06 acceptance), so B4 does not dispatch the truck.
+next     : B4 asks T5 for a new route once (same stops, new task_id). The truck stays at the depot until a valid route arrives.
+final    : ROUTE_ACCEPTED ROUTE-5A1A1870
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+WASTE-MARKET-T5-UNAVAILABLE  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_UNAVAILABLE (SERVICE_UNAVAILABLE)
+reason   : The Transportation route service is unavailable, so no route can be requested right now.
+next     : No truck is dispatched. BIN-DEMO-01, BIN-DEMO-03, BIN-DEMO-04 stay prioritized as a pending collection; B4 asks Transportation again when the service is back (or the operator presses "Plan collection now").
+final    : ROUTE_UNAVAILABLE
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+WASTE-MARKET-SUCCESS  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_ACCEPTED
+reason   : Every requested stop appears exactly once, the route uses road version 8 and avoids SEG-DEMO-01, and the planned load 585 kg is within 600 kg.
+next     : B5 assigns CREW-DEMO-01 to ROUTE-748889F6; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s.
+final    : ROUTE_ACCEPTED ROUTE-748889F6
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+INVALID_JSON: The file is not valid JSON at line 8, column 5: Expected ',' or '}' after property value. Nothing was changed; the previous result is kept.
+----
+WASTE-MARKET-T5-UNAVAILABLE  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_UNAVAILABLE (SERVICE_UNAVAILABLE)
+final    : ROUTE_UNAVAILABLE
+expected : PASS
+
+node --test on the same laptop: tests 35 · pass 35 · fail 0
+(includes "restart with an existing database: stale mock-Hub cursor and road version do not block the next run")

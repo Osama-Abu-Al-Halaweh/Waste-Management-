@@ -1,0 +1,47 @@
+Palestine Smart Waste 2.0.0 · commit a274ce55fb2833f42a3c6b706be8d02f2f442f5b
+Node v22.23.5 · Linux 6.18.44-fc-v2771 · generated 2026-12-17T22:10:59.949Z
+Hub mode: mock (simulated Transportation T2/T5 inside the local mock Hub)
+
+== A. Reset, then success -> duplicate stop -> unavailable
+[A] scenario_success.json -> ROUTE_ACCEPTED final=ROUTE_ACCEPTED expected=PASS log=01_WASTE-MARKET-SUCCESS_json.json
+[A] scenario_duplicate_stop.json -> ROUTE_REJECTED (INVALID_INPUT) repeated=BIN-DEMO-03 final=ROUTE_ACCEPTED expected=PASS log=02_WASTE-MARKET-DUPLICATE-STOP_json.json
+[A] scenario_unavailable.json -> ROUTE_UNAVAILABLE (SERVICE_UNAVAILABLE) final=ROUTE_UNAVAILABLE expected=PASS log=03_WASTE-MARKET-T5-UNAVAILABLE_json.json
+
+== B. Reset, then the reverse order
+[B] scenario_unavailable.json -> ROUTE_UNAVAILABLE (SERVICE_UNAVAILABLE) final=ROUTE_UNAVAILABLE expected=PASS log=04_WASTE-MARKET-T5-UNAVAILABLE_json.json
+[B] scenario_duplicate_stop.json -> ROUTE_REJECTED (INVALID_INPUT) repeated=BIN-DEMO-03 final=ROUTE_ACCEPTED expected=PASS log=05_WASTE-MARKET-DUPLICATE-STOP_json.json
+[B] scenario_success.json -> ROUTE_ACCEPTED final=ROUTE_ACCEPTED expected=PASS log=06_WASTE-MARKET-SUCCESS_json.json
+
+== C. Recovery: malformed file, invalid fields, then a valid file
+[C] invalid/scenario_malformed.json -> HTTP 400 INVALID_JSON: The file is not valid JSON at line 8, column 5: Expected ',' or '}' after property value. Nothing was changed; the previous result is kept.
+          state preserved: yes
+[C] invalid/scenario_missing_fields.json -> HTTP 400 INVALID_CASE: The case has 3 problem(s). Nothing was changed; the previous result is kept.
+          - inputs.truck.truck_id "TRUCK-DEMO-99" is not a known truck.
+          - inputs.truck.capacity_kg must be a number > 0.
+          - inputs.bin_readings[0].fill_pct must be a number from 0 to 100.
+          state preserved: yes
+[C] scenario_duplicate_stop.json -> ROUTE_REJECTED (INVALID_INPUT) repeated=BIN-DEMO-03 final=ROUTE_ACCEPTED expected=PASS log=07_WASTE-MARKET-DUPLICATE-STOP_json.json
+
+== D. Manual entry with the same inputs as each JSON file
+[D] scenario_success.json: JSON=ROUTE_ACCEPTED manual=ROUTE_ACCEPTED same inputs=true same decision=true
+[D] scenario_duplicate_stop.json: JSON=ROUTE_REJECTED manual=ROUTE_REJECTED same inputs=true same decision=true
+[D] scenario_unavailable.json: JSON=ROUTE_UNAVAILABLE manual=ROUTE_UNAVAILABLE same inputs=true same decision=true
+
+== E. Scenario assignments (mock partners), success and failure paths
+[E] SCN-waste-market (success) PASS
+[E] SCN-waste-market (failure) PASS
+[E] SCN-water-road-01 (success) PASS
+[E] SCN-water-road-01 (failure) PASS
+[E] SCN-waste-learning (success) PASS
+[E] SCN-waste-learning (failure) PASS
+[E] SCN-bin-smoke (success) PASS
+[E] SCN-bin-smoke (failure) PASS
+[E] SCN-drain-report (success) PASS
+[E] SCN-drain-report (failure) PASS
+[E] SCN-medical-waste (success) PASS
+[E] SCN-medical-waste (failure) PASS
+[E] SCN-organic-intake (success) PASS
+[E] SCN-organic-intake (failure) PASS
+
+== F. Automated test suite (node --test)
+tests 35 · pass 35 · fail 0
