@@ -37,7 +37,7 @@ let map = null;
 const layers = {};
 function initMap() {
   if (!window.L) {
-    $('#map').innerHTML = '<div class="map-fallback">Map tiles need internet (Leaflet + OpenStreetMap).<br>Everything else works offline.</div>';
+    $('#map').innerHTML = `<div class="map-fallback">${t('dash.map_fallback')}</div>`;
     return;
   }
   map = L.map('map').setView([31.535, 35.094], 15);
@@ -47,7 +47,7 @@ function initMap() {
     const f = $('#reportForm');
     f.lat.value = e.latlng.lat.toFixed(5);
     f.lon.value = e.latlng.lng.toFixed(5);
-    $('#reportResult').textContent = `Location picked: ${f.lat.value}, ${f.lon.value} (open "Residents & Crew" to send the report)`;
+    $('#reportResult').textContent = t('dash.picked', { lat: f.lat.value, lon: f.lon.value });
   });
 }
 
@@ -57,7 +57,7 @@ function drawMap() {
   for (const b of S.bins) {
     const color = b.collection_hold ? '#7f8c8d' : STATUS_COLOR[b.status] || '#52b788';
     L.circleMarker([b.lat, b.lon], { radius: 9 + b.fill_pct / 14, color: b.collection_hold ? '#333' : '#fff', weight: 2, dashArray: b.collection_hold ? '3 3' : null, fillColor: color, fillOpacity: 0.9 })
-      .bindTooltip(`<b>${esc(b.bin_id)}</b> ${esc(b.name)}<br>${b.fill_pct}% · ${b.status}${b.collection_hold ? `<br>HOLD: ${esc(b.hold_reason)}` : ''}<br>full in ~${b.forecast?.hours_to_full ?? '?'} h`)
+      .bindTooltip(`<b>${esc(b.bin_id)}</b> ${esc(b.name)}<br>${b.fill_pct}% · ${stLabel(b.status)}${b.collection_hold ? `<br>${t('tip.hold')}: ${esc(b.hold_reason)}` : ''}<br>${t('tip.full_in', { h: b.forecast?.hours_to_full ?? '?' })}`)
       .addTo(layers.bins);
   }
   for (const f of S.facilities) {
@@ -68,7 +68,7 @@ function drawMap() {
     if (!r.geometry) continue;
     const ll = r.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
     L.polyline(ll, { color: r.state === 'closed' ? '#c0392b' : '#95a5a6', weight: r.state === 'closed' ? 7 : 4, opacity: 0.8, dashArray: r.state === 'closed' ? null : '6 6' })
-      .bindTooltip(`${esc(r.segment_id)} ${esc(r.name)}: ${r.state}${r.congestion_state && r.congestion_state !== 'unknown' ? `, traffic ${r.congestion_state}` : ''} (v${r.road_state_version})`)
+      .bindTooltip(`${esc(r.segment_id)} ${esc(r.name)}: ${r.state}${r.congestion_state && r.congestion_state !== 'unknown' ? `, ${t('tip.traffic')} ${r.congestion_state}` : ''} (v${r.road_state_version})`)
       .addTo(layers.roads);
   }
   const active = S.routes.find((r) => ['assigned', 'in_progress'].includes(r.status));
@@ -76,9 +76,9 @@ function drawMap() {
     L.polyline(active.geometry.coordinates.map(([lon, lat]) => [lat, lon]), { color: '#2d6a4f', weight: 4, dashArray: '8 6' })
       .bindTooltip(`${esc(active.route_id)} · ${active.ordered_stop_ids.join(' → ')}`).addTo(layers.routes);
   }
-  for (const t of S.trucks) {
-    L.marker([t.lat, t.lon], { icon: L.divIcon({ className: 'truck-icon', html: '🚛', iconSize: [24, 24] }) })
-      .bindTooltip(`${esc(t.truck_id)} · ${t.status}<br>load ${Math.round(t.load_kg)} / ${t.capacity_kg} kg`).addTo(layers.trucks);
+  for (const tr of S.trucks) {
+    L.marker([tr.lat, tr.lon], { icon: L.divIcon({ className: 'truck-icon', html: '🚛', iconSize: [24, 24] }) })
+      .bindTooltip(`${esc(tr.truck_id)} · ${tr.status}<br>${t('tip.load')} ${Math.round(tr.load_kg)} / ${tr.capacity_kg} ${t('unit.kg')}`).addTo(layers.trucks);
   }
 }
 
@@ -87,41 +87,41 @@ function renderHeader() {
   const h = S.hub;
   const pill = $('#hubPill');
   pill.className = `pill ${h.connected ? 'ok' : 'bad'}`;
-  pill.textContent = `Hub: ${h.mode}${h.connected ? '' : ' (offline)'}`;
+  pill.textContent = `Hub: ${h.mode}${h.connected ? '' : ` (${t('hdr.offline')})`}`;
   pill.title = `${h.hub_url}${h.last_error ? `\nlast error: ${h.last_error}` : ''}`;
   $('#holidayToggle').checked = S.holiday_mode;
-  $('#clock').textContent = `${S.time.replace('T', ' ').slice(0, 19)}${S.clock.simulated ? ' · simulation clock' : ''}`;
+  $('#clock').textContent = `${S.time.replace('T', ' ').slice(0, 19)}${S.clock.simulated ? ` · ${t('hdr.sim_clock')}` : ''}`;
   $('#versionTag').textContent = `v${S.version.version}${S.version.commit_short ? ` @ ${S.version.commit_short}` : ''}`;
 }
 
 function renderKpis() {
   const k = S.kpi;
   const items = [
-    ['Containers', k.bins_total, ''], ['Full (≥80%)', k.bins_full, k.bins_full ? 'warn' : ''],
-    ['On hold', k.bins_on_hold, k.bins_on_hold ? 'alert' : ''], ['Open reports', k.open_reports, k.open_reports ? 'warn' : ''],
-    ['Collected today', `${Math.round(k.collected_today_kg)} kg`, ''], ['Hub messages', `${k.messages_out}↑ ${k.messages_in}↓`, ''],
+    [t('kpi.containers'), k.bins_total, ''], [t('kpi.full'), k.bins_full, k.bins_full ? 'warn' : ''],
+    [t('kpi.hold'), k.bins_on_hold, k.bins_on_hold ? 'alert' : ''], [t('kpi.reports'), k.open_reports, k.open_reports ? 'warn' : ''],
+    [t('kpi.collected'), `${Math.round(k.collected_today_kg)} ${t('unit.kg')}`, ''], [t('kpi.msgs'), `${k.messages_out}↑ ${k.messages_in}↓`, ''],
   ];
   $('#kpis').innerHTML = items.map(([l, v, c]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
 }
 
 function badgeFor(status) {
   const cls = { normal: '', almost_full: 'orange', full: 'orange', overflowing: 'red' }[status] ?? 'gray';
-  return `<span class="badge ${cls}">${esc(String(status).replace('_', ' '))}</span>`;
+  return `<span class="badge ${cls}">${esc(stLabel(status))}</span>`;
 }
 
 function renderBins() {
   const rows = S.bins.map((b) => `<tr>
     <td><b>${esc(b.bin_id)}</b><br><span class="muted">${esc(b.name)}</span></td>
     <td><div class="bar"><i style="width:${b.fill_pct}%;background:${STATUS_COLOR[b.status]}"></i></div><span class="muted">${b.fill_pct}% · ${esc(b.material)}</span></td>
-    <td>${b.collection_hold ? '<span class="badge gray">HOLD</span>' : badgeFor(b.status)}</td>
-    <td>${b.forecast ? `${b.forecast.hours_to_full} h<br><span class="muted">${b.forecast.rate_pct_per_h}%/h</span>` : ''}</td></tr>`).join('');
-  $('#binsTable').innerHTML = `<tr><th>Container</th><th>Fill</th><th>Status</th><th>Full in</th></tr>${rows}`;
+    <td>${b.collection_hold ? `<span class="badge gray">${t('tip.hold')}</span>` : badgeFor(b.status)}</td>
+    <td>${b.forecast ? `${b.forecast.hours_to_full} ${t('unit.h')}<br><span class="muted"><bdi dir="ltr">${b.forecast.rate_pct_per_h}%/${t('unit.h')}</bdi></span>` : ''}</td></tr>`).join('');
+  $('#binsTable').innerHTML = `<tr><th>${t('th.container')}</th><th>${t('th.fill')}</th><th>${t('th.status')}</th><th>${t('th.full_in')}</th></tr>${rows}`;
   const active = S.routes.find((r) => ['assigned', 'in_progress'].includes(r.status)) || S.routes[0];
   const box = $('#routeBox');
   if (active) {
     box.classList.add('show');
-    box.innerHTML = `<b>${esc(active.route_id)}</b> <span class="badge ${active.status === 'completed' ? 'gray' : ''}">${esc(active.status)}</span><br>
-      ${active.ordered_stop_ids.map(esc).join(' → ')}<br><span class="muted">ETA ${Math.round(active.eta_s / 60)} min · planned load ${Math.round(active.load_plan_kg)} kg · road v${active.road_state_version} · route by Transportation T5 (R06)</span>`;
+    box.innerHTML = `<b>${esc(active.route_id)}</b> <span class="badge ${active.status === 'completed' ? 'gray' : ''}">${esc(stLabel(active.status))}</span><br>
+      <span dir="ltr">${active.ordered_stop_ids.map(esc).join(' → ')}</span><br><span class="muted">${t('dash.route_info', { eta: Math.round(active.eta_s / 60), load: Math.round(active.load_plan_kg), v: active.road_state_version })}</span>`;
   } else box.classList.remove('show');
 }
 
@@ -130,7 +130,7 @@ function feedItem(a) {
   const arrow = a.action === 'local_receive' ? '←' : '→';
   const to = a.counterpart_agent_id ? ` ${arrow} ${CODE_OF[a.counterpart_agent_id] || a.counterpart_agent_id}` : '';
   const cls = { error: 'red', waiting: 'orange', completed: '', sending: 'blue', processing: 'blue', active: 'blue' }[a.status] ?? 'gray';
-  return `<li><time>${timeOf(a.created_at)}</time><span class="who">${esc(code)}${esc(to)}</span><span><span class="badge st ${cls}">${esc(a.status)}</span>${esc(a.summary)}</span></li>`;
+  return `<li><time>${timeOf(a.created_at)}</time><span class="who" dir="ltr">${esc(code)}${esc(to)}</span><span><span class="badge st ${cls}">${esc(stLabel(a.status))}</span><bdi>${esc(a.summary)}</bdi></span></li>`;
 }
 
 function renderFeeds() {
@@ -144,12 +144,18 @@ function renderAgents() {
   $('#agentCards').innerHTML = S.agents.map((a) => {
     const st = a.state || {};
     const cls = st.status === 'error' ? 'error' : st.status === 'waiting' ? 'waiting' : ['active', 'processing', 'sending'].includes(st.status) ? 'busy' : '';
-    return `<div class="agent ${cls}"><small>${a.code}</small><h3>${esc(a.display_name)}</h3><code>${esc(a.agent_id)}</code>
-      <p>${esc(a.role)}</p><div class="now"><span class="badge ${st.status === 'error' ? 'red' : st.status === 'waiting' ? 'orange' : ''}">${esc(st.status || 'idle')}</span>
-      ${st.at ? `<span class="muted"> ${timeOf(st.at)}</span>` : ''}<br>${esc(st.summary || '—')}</div></div>`;
+    return `<div class="agent ${cls}"><small>${a.code}</small><h3>${esc(agentName(a.code, a.display_name))}</h3><code>${esc(a.agent_id)}</code>
+      <p>${esc(agentRole(a.code, a.role))}</p><div class="now"><span class="badge ${st.status === 'error' ? 'red' : st.status === 'waiting' ? 'orange' : ''}">${esc(stLabel(st.status || 'idle'))}</span>
+      ${st.at ? `<span class="muted"> ${timeOf(st.at)}</span>` : ''}<br><bdi>${esc(st.summary || '—')}</bdi></div></div>`;
   }).join('');
   const sel = $('#feedFilter');
-  if (sel.options.length === 1) S.agents.forEach((a) => sel.add(new Option(`${a.code} ${a.display_name}`, a.agent_id)));
+  if (sel.options.length === 1 || sel.dataset.lang !== LANG) {
+    const keep = sel.value;
+    sel.innerHTML = `<option value="">${t('ag.all')}</option>`;
+    S.agents.forEach((a) => sel.add(new Option(`${a.code} ${agentName(a.code, a.display_name)}`, a.agent_id)));
+    sel.value = keep;
+    sel.dataset.lang = LANG;
+  }
 }
 
 // Workflow diagram
@@ -166,6 +172,12 @@ const EDGES = [
   ['B4', 'TR', 6, 'R06'], ['TR', 'B4', 6, 'R06'], ['B5', 'ED', 0, 'R24'], ['HC', 'B5', 0, 'R12'], ['B5', 'EN', 0, 'R17'], ['AG', 'B5', 0, 'R28'],
   ['B2', 'WA', 0, 'R21'], ['B2', 'EM', 0, 'R26'], ['EM', 'B5', 0, 'R26'],
 ];
+const NODE_AR = { ED: 'التعليم ED1', HC: 'الصحة H5', EN: 'الطاقة E5', AG: 'الزراعة A5', TR: 'المواصلات T1/T2/T5', EM: 'الطوارئ C1/C3', WA: 'المياه W5' };
+function nodeLabel(k, n) {
+  if (!isAr()) return n.t;
+  if (n.ext) return NODE_AR[k] || n.t;
+  return `${k} ${agentName(k, n.t)}`;
+}
 const MOD_NODE = { transportation: 'TR', education: 'ED', healthcare: 'HC', energy: 'EN', agriculture: 'AG', emergency: 'EM', water: 'WA' };
 
 function clipToBox(p, q, w, h) {
@@ -192,11 +204,11 @@ function renderFlow() {
   }
   for (const [k, n] of Object.entries(NODES)) {
     const w = n.ext ? 130 : 136;
-    const st = !n.ext && S ? (S.agents.find((a) => a.code === k)?.state?.status || 'idle') : '';
+    const st = !n.ext && S ? stLabel(S.agents.find((a) => a.code === k)?.state?.status || 'idle') : '';
     svg += `<g class="node ${n.ext ? 'ext' : ''}"><rect x="${n.x - w / 2}" y="${n.y - 25}" width="${w}" height="50"/>
-      <text x="${n.x}" y="${n.y - (n.ext ? -4 : 2)}">${esc(n.t)}</text>${n.ext ? '' : `<text class="sub" x="${n.x}" y="${n.y + 15}">${esc(st)}</text>`}</g>`;
+      <text x="${n.x}" y="${n.y - (n.ext ? -4 : 2)}">${esc(nodeLabel(k, n))}</text>${n.ext ? '' : `<text class="sub" x="${n.x}" y="${n.y + 15}">${esc(st)}</text>`}</g>`;
   }
-  svg += '<text x="380" y="512" text-anchor="middle" class="rid">every step → platform (Global Agent Network) as agent_activity</text>';
+  svg += `<text x="380" y="512" text-anchor="middle" class="rid">${esc(t('ag.platform_note'))}</text>`;
   $('#flow').innerHTML = svg;
 }
 
@@ -222,18 +234,19 @@ function fillSelects() {
   const opts = S.bins.map((b) => `<option value="${esc(b.bin_id)}">${esc(b.bin_id)} · ${esc(b.name)}</option>`).join('');
   if (!$('#crewBin').options.length) {
     $('#crewBin').innerHTML = opts;
-    $('#reportBin').innerHTML = `<option value="">(pick on map)</option>${opts}`;
+    $('#reportBin').innerHTML = `<option value="">${t('rc.pick')}</option>${opts}`;
     $('#summaryZone').innerHTML = S.zones.map((z) => `<option value="${esc(z.zone_id)}">${esc(z.zone_id)} ${esc(z.name)}</option>`).join('');
   }
 }
 
 function renderLists() {
   const st = (s) => `<span class="badge ${/reject|fail/.test(s) ? 'red' : /sched|accept|verified|resolved/.test(s) ? '' : 'gray'}">${esc(s)}</span>`;
-  $('#medList').innerHTML = S.medical_pickups.map((m) => `<li>${esc(m.pickup_id)} · ${m.quantity_kg} kg · ${m.containers_count} containers ${st(m.state)} ${m.collection_ref ? esc(m.collection_ref) : ''}</li>`).join('') || '<li class="muted">none yet (run SCN-medical-waste)</li>';
-  $('#orgList').innerHTML = [...S.organic_pickups.map((o) => `<li>pickup ${esc(o.pickup_id)} · ${o.weight_kg} kg ${esc(o.material)} ${st(o.state)}</li>`),
-    ...S.intake_loads.map((l) => `<li>intake ${esc(l.load_id)} → ${esc(l.destination_facility_id)} · ${l.weight_kg} kg ${st(l.state)}</li>`)].join('') || '<li class="muted">none yet (run SCN-organic-intake)</li>';
-  $('#sumList').innerHTML = S.summaries.map((s) => `<li>${esc(s.dataset_id)} · ${esc(s.zone_id)} · ${esc(s.material)} · <b>${s.weight_kg} kg</b> <span class="muted">${esc(s.window_start.slice(0, 16))} → ${esc(s.window_end.slice(11, 16))}</span></li>`).join('') || '<li class="muted">none yet</li>';
-  $('#reportsTable').innerHTML = `<tr><th>Report</th><th>Category</th><th>Container</th><th>Reliability</th><th>State</th><th>Review</th><th>Time</th></tr>${
+  const kg = t('unit.kg');
+  $('#medList').innerHTML = S.medical_pickups.map((m) => `<li>${esc(m.pickup_id)} · ${m.quantity_kg} ${kg} · ${m.containers_count} ${t('rc.containers')} ${st(m.state)} ${m.collection_ref ? esc(m.collection_ref) : ''}</li>`).join('') || `<li class="muted">${t('rc.none_med')}</li>`;
+  $('#orgList').innerHTML = [...S.organic_pickups.map((o) => `<li>${t('rc.pickup')} ${esc(o.pickup_id)} · ${o.weight_kg} ${kg} ${esc(o.material)} ${st(o.state)}</li>`),
+    ...S.intake_loads.map((l) => `<li>${t('rc.intake')} ${esc(l.load_id)} → ${esc(l.destination_facility_id)} · ${l.weight_kg} ${kg} ${st(l.state)}</li>`)].join('') || `<li class="muted">${t('rc.none_org')}</li>`;
+  $('#sumList').innerHTML = S.summaries.map((s) => `<li>${esc(s.dataset_id)} · ${esc(s.zone_id)} · ${esc(s.material)} · <b>${s.weight_kg} ${kg}</b> <span class="muted" dir="ltr">${esc(s.window_start.slice(0, 16))} → ${esc(s.window_end.slice(11, 16))}</span></li>`).join('') || `<li class="muted">${t('rc.none')}</li>`;
+  $('#reportsTable').innerHTML = `<tr><th>${t('rc.r_report')}</th><th>${t('rc.r_category')}</th><th>${t('th.container')}</th><th>${t('rc.r_reliability')}</th><th>${t('rc.r_state')}</th><th>${t('rc.r_review')}</th><th>${t('rc.r_time')}</th></tr>${
     S.reports.map((r) => `<tr><td><b>${esc(r.report_id)}</b><br><span class="muted">${esc(r.description)}</span></td><td>${esc(r.category)}<br><span class="muted">${esc(r.waste_type)}</span></td>
       <td>${esc(r.bin_id || '—')}</td><td>${r.reliability}</td><td>${st(r.report_state)}${r.merged_into ? `<br><span class="muted">→ ${esc(r.merged_into)}</span>` : ''}</td>
       <td>${r.review_rid ? `<span class="badge blue">${esc(r.review_rid)}</span>` : ''}</td><td>${timeOf(r.created_at)}</td></tr>`).join('')}`;
@@ -251,7 +264,7 @@ $('#reportForm').addEventListener('submit', async (e) => {
   try {
     const r = await api.post('/api/reports', { description: f.description.value, lat: Number(f.lat.value), lon: Number(f.lon.value), photo_name: f.photo_name.value || undefined });
     out.className = 'result';
-    out.textContent = `${r.report_id}: ${r.category} (${r.waste_type})${r.bin_id ? ` at ${r.bin_id}` : ''} · ${r.report_state}${r.merged_into ? ` → merged into ${r.merged_into}` : ''}`;
+    out.textContent = t('rc.report_ok', { id: r.report_id, cat: r.category, type: r.waste_type, at: r.bin_id ? t('rc.at', { bin: r.bin_id }) : '', state: r.report_state, merged: r.merged_into ? t('rc.merged', { id: r.merged_into }) : '' });
     f.description.value = '';
   } catch (err) { out.className = 'result err'; out.textContent = err.message; }
 });
@@ -262,7 +275,7 @@ $('#crewForm').addEventListener('submit', async (e) => {
   try {
     const r = await api.post('/api/crew/readings', { bin_id: f.bin_id.value, fill_pct: Number(f.fill_pct.value), smoke: f.smoke.checked });
     out.className = 'result';
-    out.textContent = r.smoke ? `Smoke at ${r.bin_id}: incident ${r.incident_id}, collection on hold, report ${r.report_id} sent to Emergency (R26)` : `${r.bin_id}: ${r.fill_pct}% (${r.status})`;
+    out.textContent = r.smoke ? t('rc.smoke_ok', { bin: r.bin_id, inc: r.incident_id, rep: r.report_id }) : `${r.bin_id}: ${r.fill_pct}% (${stLabel(r.status)})`;
     f.smoke.checked = false;
   } catch (err) { out.className = 'result err'; out.textContent = err.message; }
 });
@@ -278,20 +291,20 @@ $('#summaryForm').addEventListener('submit', async (e) => {
   try {
     const r = await api.post('/api/summary/publish', { zone_id: f.zone_id.value, material: f.material.value });
     out.className = r.ok ? 'result' : 'result err';
-    out.textContent = r.ok ? `Published ${r.payload.dataset_id}: ${r.payload.weight_kg} kg${r.comparison ? ` (change ${r.comparison.diff_kg} kg, ${r.comparison.change_pct}%)` : ''}` : `Not sent: ${r.error || r.reason_code}`;
+    out.textContent = r.ok ? `${t('rc.published', { id: r.payload.dataset_id, kg: r.payload.weight_kg })}${r.comparison ? t('rc.change', { kg: r.comparison.diff_kg, pct: r.comparison.change_pct }) : ''}` : t('rc.not_sent', { err: r.error || r.reason_code });
   } catch (err) { out.className = 'result err'; out.textContent = err.message; }
 });
 $('#planBtn').addEventListener('click', async (e) => {
   e.target.disabled = true;
   try {
     const r = await api.post('/api/collection/plan', {});
-    e.target.textContent = r.task_id ? `Route requested (${r.stops.length} stops)` : 'Nothing to collect';
+    e.target.textContent = r.task_id ? t('dash.route_requested', { n: r.stops.length }) : t('dash.nothing');
   } catch (err) { e.target.textContent = err.message; }
-  setTimeout(() => { e.target.disabled = false; e.target.textContent = 'Plan collection now'; }, 3000);
+  setTimeout(() => { e.target.disabled = false; e.target.textContent = t('dash.plan'); }, 3000);
 });
 $('#holidayToggle').addEventListener('change', (e) => api.post('/api/holiday-mode', { on: e.target.checked }));
 $('#resetBtn').addEventListener('click', async () => {
-  if (!confirm('Reset the demo database to the starting data?')) return;
+  if (!confirm(t('dash.reset_confirm'))) return;
   await api.post('/api/reset');
   activity = []; lastActivityId = 0; messages = [];
   refresh();
@@ -300,42 +313,41 @@ $('#resetBtn').addEventListener('click', async () => {
 // ---------------- integration ----------------
 $('#hubCheckBtn').addEventListener('click', async () => {
   const box = $('#hubCheck');
-  box.textContent = 'Checking…';
+  box.textContent = t('in.checking');
   const r = await api.get('/api/hub/check');
-  box.innerHTML = `<b>${r.http_status === 200 ? '🟢 Hub reachable' : '🔴 Hub not reachable'}</b> · mode <code>${esc(r.mode)}</code> · ${esc(r.hub_url)} · cursor ${esc(r.cursor)}
-    ${r.last_error ? `· last error: ${esc(r.last_error)}` : ''}<br>Enabled relationships: ${r.enabled_rids.map((x) => `<span class="badge">${esc(x)}</span>`).join(' ')}
-    <br><span class="muted">A task or event on any other R ID is not sent; the adapter answers SERVICE_UNAVAILABLE (503) locally.</span>`;
+  box.innerHTML = `<b>${r.http_status === 200 ? t('in.reachable') : t('in.unreachable')}</b> · ${t('in.mode')} <code>${esc(r.mode)}</code> · ${esc(r.hub_url)} · ${t('in.cursor')} ${esc(r.cursor)}
+    ${r.last_error ? `· ${t('in.last_error')}: ${esc(r.last_error)}` : ''}<br>${t('in.enabled')} ${r.enabled_rids.map((x) => `<span class="badge">${esc(x)}</span>`).join(' ')}
+    <br><span class="muted">${t('in.enabled_note')}</span>`;
 });
 $('#hubOutage').addEventListener('change', async (e) => {
   try {
     await api.post('/api/hub/outage', { on: e.target.checked });
-    $('#hubCheck').textContent = e.target.checked
-      ? 'Simulated Hub outage ON: sends retry with the same message_id (2 s, 10 s, 30 s), then fail visibly; failed events are resent when the Hub is back.'
-      : 'Hub outage OFF. Failed events are resent with the same message_id on the next poll.';
+    $('#hubCheck').textContent = e.target.checked ? t('in.outage_on') : t('in.outage_off');
   } catch (err) { $('#hubCheck').textContent = err.message; e.target.checked = false; }
 });
 
 async function loadIntegration() {
   const [rels, tasks] = await Promise.all([api.get('/api/relationships'), api.get('/api/tasks')]);
-  $('#relTable').innerHTML = `<tr><th>R ID</th><th>Partner</th><th>Phase</th><th>Contracts (direction)</th><th>Msgs</th><th>Mock scenario</th><th>Partner test</th></tr>${
+  $('#relTable').innerHTML = `<tr><th>${t('rel.rid')}</th><th>${t('rel.partner')}</th><th>${t('rel.phase')}</th><th>${t('rel.contracts')}</th><th>${t('rel.msgs')}</th><th>${t('rel.mock')}</th><th>${t('rel.partner_test')}</th></tr>${
     rels.map((r) => `<tr><td><b>${r.rid}</b></td><td>${esc(r.partner)}</td><td><span class="badge ${r.phase.startsWith('PHASE 1') ? '' : 'blue'}">${esc(r.phase)}</span></td>
-      <td>${r.contracts.map((c) => `<div><code>${esc(c.name)}</code> <span class="muted">${c.kind} · ${esc(c.from.split('.')[1])} → ${esc(c.to.split('.')[1])}</span></div>`).join('')}</td>
-      <td>${r.messages}</td><td>${r.tests.map((t) => `<div>${esc(t.id)}: ${t.last ? `<span class="badge ${t.last.passed ? '' : 'red'}">${t.last.variant} ${t.last.passed ? 'pass' : 'fail'}</span>` : '<span class="muted">not run</span>'}</div>`).join('')}</td>
-      <td><span class="badge gray">NOT TESTED</span></td></tr>`).join('')}`;
-  $('#taskTable').innerHTML = `<tr><th>Time</th><th>Role</th><th>Task</th><th>R</th><th>With</th><th>Status</th></tr>${
-    tasks.slice(0, 25).map((t) => `<tr><td>${timeOf(t.created_at)}</td><td>${esc(t.role)}</td><td><code>${esc(t.task_type)}</code></td><td>${esc(t.relationship_id)}</td>
-      <td>${esc(t.counterpart_module)}</td><td><span class="badge ${/reject|fail|timeout|cancel/.test(t.status) ? 'red' : t.status === 'completed' ? '' : 'orange'}">${esc(t.status)}</span> ${esc(t.reason_code || '')}</td></tr>`).join('')}`;
+      <td>${r.contracts.map((c) => `<div dir="ltr"><code>${esc(c.name)}</code> <span class="muted">${c.kind} · ${esc(c.from.split('.')[1])} → ${esc(c.to.split('.')[1])}</span></div>`).join('')}</td>
+      <td>${r.messages}</td><td>${r.tests.map((x) => `<div>${esc(x.id)}: ${x.last ? `<span class="badge ${x.last.passed ? '' : 'red'}">${x.last.variant === 'success' ? t('sc.success') : t('sc.failure_v')} ${x.last.passed ? t('rel.pass') : t('rel.fail')}</span>` : `<span class="muted">${t('rel.not_run')}</span>`}</div>`).join('')}</td>
+      <td><span class="badge gray">${t('rel.not_tested')}</span></td></tr>`).join('')}`;
+  $('#taskTable').innerHTML = `<tr><th>${t('msg.time')}</th><th>${t('task.role')}</th><th>${t('task.task')}</th><th>R</th><th>${t('task.with')}</th><th>${t('msg.status')}</th></tr>${
+    tasks.slice(0, 25).map((x) => `<tr><td>${timeOf(x.created_at)}</td><td>${esc(x.role)}</td><td><code>${esc(x.task_type)}</code></td><td>${esc(x.relationship_id)}</td>
+      <td>${esc(x.counterpart_module)}</td><td><span class="badge ${/reject|fail|timeout|cancel/.test(x.status) ? 'red' : x.status === 'completed' ? '' : 'orange'}">${esc(x.status)}</span> ${esc(x.reason_code || '')}</td></tr>`).join('')}`;
   renderMessages();
 }
 
 function renderMessages() {
   const showFleet = $('#showFleet').checked;
-  const rows = messages.map((m, i) => ({ m, i })).filter(({ m }) => showFleet || m.name !== 'waste.fleet.position').slice(0, 60).map(({ m, i }) => `<tr class="click" data-i="${i}"><td>${timeOf(m.created_at)}</td><td>${m.direction === 'out' ? '⬆ out' : '⬇ in'}</td>
+  const rows = messages.map((m, i) => ({ m, i })).filter(({ m }) => showFleet || m.name !== 'waste.fleet.position').slice(0, 60).map(({ m, i }) => `<tr class="click" data-i="${i}"><td>${timeOf(m.created_at)}</td><td>${m.direction === 'out' ? t('msg.out') : t('msg.in')}</td>
     <td>${esc(m.message_type)}</td><td><code>${esc(m.name)}</code></td><td>${esc(m.relationship_id || 'platform')}</td>
     <td>${esc(m.direction === 'out' ? m.target_module : m.source_module)}</td><td>${esc(m.status || '')}</td><td class="muted">${esc(m.outcome)}</td></tr>`).join('');
-  $('#msgTable').innerHTML = `<tr><th>Time</th><th>Dir</th><th>Type</th><th>Contract</th><th>R</th><th>Partner</th><th>Status</th><th>Outcome</th></tr>${rows}`;
+  $('#msgTable').innerHTML = `<tr><th>${t('msg.time')}</th><th>${t('msg.dir')}</th><th>${t('msg.type')}</th><th>${t('msg.contract')}</th><th>R</th><th>${t('msg.partner')}</th><th>${t('msg.status')}</th><th>${t('msg.outcome')}</th></tr>${rows}`;
   $('#msgTable').querySelectorAll('tr.click').forEach((tr) => tr.addEventListener('click', () => {
     $('#jsonView').textContent = JSON.stringify(messages[Number(tr.dataset.i)].body, null, 2);
+    $('#jsonView').dataset.filled = '1';
   }));
 }
 
@@ -343,15 +355,15 @@ function renderMessages() {
 async function loadScenarios() {
   const list = await api.get('/api/scenarios');
   $('#scenarioCards').innerHTML = list.map((s) => `<div class="card scn" id="scn-${s.id}">
-    <h2><span>${esc(s.title)} <span class="ar">${esc(s.title_ar)}</span></span><span class="badge blue">${esc(s.rids)}</span></h2>
+    <h2><span>${esc(isAr() ? s.title_ar : s.title)} <span class="ar">${esc(isAr() ? s.title : s.title_ar)}</span></span><span class="badge blue">${esc(s.rids)}</span></h2>
     <code>${esc(s.id)}</code>
-    <p><b>Flow:</b> ${esc(s.flow)}</p><p><b>Acceptance:</b> ${esc(s.accept)}</p><p><b>Failure path:</b> ${esc(s.failure)}</p>
-    <div class="actions"><button class="btn" data-run="${s.id}" data-v="success">▶ Run success</button><button class="btn ghost" data-run="${s.id}" data-v="failure">▶ Run failure</button></div>
+    <p><b>${t('sc.flow')}</b> ${esc(isAr() && SCENARIO_AR[s.id] ? SCENARIO_AR[s.id].flow : s.flow)}</p><p><b>${t('sc.accept')}</b> ${esc(isAr() && SCENARIO_AR[s.id] ? SCENARIO_AR[s.id].accept : s.accept)}</p><p><b>${t('sc.failure')}</b> ${esc(isAr() && SCENARIO_AR[s.id] ? SCENARIO_AR[s.id].failure : s.failure)}</p>
+    <div class="actions"><button class="btn" data-run="${s.id}" data-v="success">${t('sc.run_ok')}</button><button class="btn ghost" data-run="${s.id}" data-v="failure">${t('sc.run_fail')}</button></div>
     <div class="out">${scenarioResult(s.last)}</div></div>`).join('');
   $('#scenarioCards').querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', async () => {
     const card = $(`#scn-${b.dataset.run}`);
     card.querySelectorAll('button').forEach((x) => { x.disabled = true; });
-    card.querySelector('.out').innerHTML = '<p class="muted">Running… watch the AI Agents tab and the map.</p>';
+    card.querySelector('.out').innerHTML = `<p class="muted">${t('sc.running')}</p>`;
     try {
       const r = await api.post(`/api/scenarios/${b.dataset.run}/run`, { variant: b.dataset.v });
       card.querySelector('.out').innerHTML = scenarioResult(r);
@@ -360,8 +372,8 @@ async function loadScenarios() {
   }));
 }
 function scenarioResult(r) {
-  if (!r) return '<p class="muted">Not run yet.</p>';
-  return `<p><span class="badge ${r.passed ? '' : 'red'}">${r.variant} · ${r.passed ? 'PASSED' : 'FAILED'}</span> <span class="muted">${timeOf(r.at)}</span></p>
+  if (!r) return `<p class="muted">${t('sc.not_run')}</p>`;
+  return `<p><span class="badge ${r.passed ? '' : 'red'}">${r.variant === 'success' ? t('sc.success') : t('sc.failure_v')} · ${r.passed ? t('sc.passed') : t('sc.failed')}</span> <span class="muted">${timeOf(r.at)}</span></p>
     <ul>${r.checks.map((c) => `<li class="${c.pass ? 'pass' : 'fail'}">${esc(c.name)} ${c.detail ? `<span>· ${esc(typeof c.detail === 'string' ? c.detail : JSON.stringify(c.detail))}</span>` : ''}</li>`).join('')}</ul>`;
 }
 
@@ -382,6 +394,11 @@ async function refresh() {
 }
 
 initMap();
+document.addEventListener('langchange', () => {
+  refresh();
+  if ($('#view-scenarios').classList.contains('active')) loadScenarios();
+  if ($('#view-integration').classList.contains('active')) loadIntegration();
+});
 refresh();
 setInterval(refresh, 1500);
 document.addEventListener('change', (e) => { if (e.target.id === 'showFleet') renderMessages(); });

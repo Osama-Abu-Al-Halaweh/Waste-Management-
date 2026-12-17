@@ -2,13 +2,7 @@
 // Uses $, esc, api, timeOf and S from app.js.
 const CASE_STATE = { last: null, manualBins: [] };
 const DECISION_STYLE = { ROUTE_ACCEPTED: 'ok', ROUTE_REJECTED: 'bad', ROUTE_UNAVAILABLE: 'warn', NO_COLLECTION_NEEDED: 'ok', WAITING: 'warn' };
-const DECISION_TEXT = {
-  ROUTE_ACCEPTED: 'Route accepted',
-  ROUTE_REJECTED: 'Route rejected',
-  ROUTE_UNAVAILABLE: 'No route: service unavailable',
-  NO_COLLECTION_NEEDED: 'No collection needed',
-  WAITING: 'Waiting for Transportation',
-};
+const decisionText = (d) => (I18N.en[`o.${d}`] ? t(`o.${d}`) : d);
 
 // ---------- sub tabs ----------
 document.querySelectorAll('.subtab').forEach((b) => b.addEventListener('click', () => {
@@ -16,13 +10,23 @@ document.querySelectorAll('.subtab').forEach((b) => b.addEventListener('click', 
   document.querySelectorAll('.sub').forEach((s) => s.classList.toggle('active', s.id === `sub-${b.dataset.sub}`));
 }));
 
+function errorMessage(err) {
+  if (err.code === 'INVALID_JSON') {
+    const m = /line (\d+), column (\d+)/.exec(err.message || '');
+    const detail = /:\s*(.+?)\.\s*Nothing was changed/.exec(err.message || '');
+    return `${t('err.json', { where: m ? t('err.where', { l: m[1], c: m[2] }) : '' })}${detail ? ` (${detail[1]})` : ''}`;
+  }
+  if (err.code === 'INVALID_CASE') return t('err.case', { n: err.details?.errors?.length || '?' });
+  return err.message;
+}
 function showError(err) {
+  CASE_STATE.error = err;
   const box = $('#caseError');
-  const list = err.details?.errors?.length ? `<ul>${err.details.errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  box.innerHTML = `<b>${esc(err.code || 'ERROR')}</b> · ${esc(err.message)}${list}`;
+  const list = err.details?.errors?.length ? `<ul dir="ltr">${err.details.errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  box.innerHTML = `<b>${esc(err.code || 'ERROR')}</b> · ${esc(errorMessage(err))}${list}`;
   box.hidden = false;
 }
-function clearError() { $('#caseError').hidden = true; }
+function clearError() { $('#caseError').hidden = true; CASE_STATE.error = null; }
 
 async function postCase(body) {
   const r = await fetch('/api/cases/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -35,7 +39,7 @@ async function runAndShow(body, button) {
   clearError();
   const old = button.textContent;
   button.disabled = true;
-  button.textContent = 'Running… (agents are working)';
+  button.textContent = t('case.running');
   try {
     const result = await postCase(body);
     CASE_STATE.last = result;
@@ -74,7 +78,7 @@ $('#caseRunJson').addEventListener('click', (e) => runAndShow({ source: 'json', 
 function manualBinsTable(values) {
   const bins = S ? S.bins : [];
   const map = new Map((values || []).map((r) => [r.bin_id, r]));
-  $('#manualBins').innerHTML = `<tr><th>Use</th><th>Container</th><th>Fill %</th><th>Rate %/h</th></tr>${bins.map((b) => {
+  $('#manualBins').innerHTML = `<tr><th>${t('m.use')}</th><th>${t('th.container')}</th><th>${t('m.fill')}</th><th>${t('m.rate')}</th></tr>${bins.map((b) => {
     const v = map.get(b.bin_id);
     return `<tr><td><input type="checkbox" data-bin="${esc(b.bin_id)}" ${v ? 'checked' : ''}></td><td>${esc(b.bin_id)}<br><span class="muted">${esc(b.name)}</span></td>
       <td><input type="number" min="0" max="100" step="1" data-fill="${esc(b.bin_id)}" value="${v ? v.fill_pct : b.fill_pct}"></td>
@@ -87,7 +91,7 @@ function fillDupSelect(selected) {
   const ids = [...$('#manualBins').querySelectorAll('input[type=checkbox]:checked')].map((c) => c.dataset.bin);
   const sel = $('#manualForm').dup_stop;
   const keep = typeof selected === 'string' ? selected : sel.value;
-  sel.innerHTML = `<option value="">(first stop)</option>${ids.map((id) => `<option ${id === keep ? 'selected' : ''}>${esc(id)}</option>`).join('')}`;
+  sel.innerHTML = `<option value="">${t('m.first_stop')}</option>${ids.map((id) => `<option ${id === keep ? 'selected' : ''}>${esc(id)}</option>`).join('')}`;
 }
 
 function manualCase() {
@@ -156,61 +160,64 @@ $('#caseToManual').addEventListener('click', () => {
     fillManual(JSON.parse($('#caseText').value));
     document.querySelector('.subtab[data-sub=manual]').click();
   } catch (err) {
-    showError({ code: 'INVALID_JSON', message: `Cannot copy: the text is not valid JSON (${err.message}).` });
+    showError({ code: 'COPY', message: t('case.cannot_copy', { err: err.message }) });
   }
 });
 
 // ---------- result ----------
-const chips = (ids, repeated = []) => `<div class="chips">${(ids || []).map((id, k) => `${k ? '<span class="chip arrow">→</span>' : ''}<span class="chip ${repeated.includes(id) ? 'rep' : ''}">${esc(id)}</span>`).join('') || '<span class="muted">none</span>'}</div>`;
+const chips = (ids, repeated = []) => `<div class="chips" dir="ltr">${(ids || []).map((id, k) => `${k ? '<span class="chip arrow">→</span>' : ''}<span class="chip ${repeated.includes(id) ? 'rep' : ''}">${esc(id)}</span>`).join('') || `<span class="muted">${t('o.none')}</span>`}</div>`;
 
 function renderCase(r) {
   const o = r.outcome;
   const rep = o.repeated_stop_ids || [];
-  $('#caseMeta').textContent = `${r.source === 'manual' ? 'Manual entry' : `JSON: ${r.file_name || ''}`} · ${r.case_id} · run ${r.run_id.slice(0, 8)}`;
-  const attempts = (o.attempts || []).map((a) => `<li class="${a.decision}"><b>Attempt ${a.attempt}${a.retry ? ' (retry)' : ''}: ${esc(DECISION_TEXT[a.decision] || a.decision)}</b>
+  $('#caseMeta').textContent = `${r.source === 'manual' ? t('o.manual') : `JSON: ${r.file_name || ''}`} · ${r.case_id} · run ${r.run_id.slice(0, 8)}`;
+  const reason = isAr() ? outcomeTextAr(o, 'reason') : o.reason;
+  const next = isAr() ? outcomeTextAr(o, 'next') : o.next_action;
+  const attempts = (o.attempts || []).map((a) => `<li class="${a.decision}"><b>${t('o.attempt', { n: a.attempt })}${a.retry ? ` ${t('o.retry')}` : ''}: ${esc(decisionText(a.decision))}</b>
       ${a.route_id ? `· ${esc(a.route_id)}` : ''} ${a.reason_code ? `· <code>${esc(a.reason_code)}</code>` : ''}<br>${a.ordered_stop_ids ? chips(a.ordered_stop_ids, (a.repeated_stops || []).map((d) => d.stop_id)) : ''}</li>`).join('');
   $('#caseOutcome').innerHTML = `
-    <div class="decision ${DECISION_STYLE[o.decision] || 'warn'}"><span>${esc(DECISION_TEXT[o.decision] || o.decision)}</span>
-      <small>${o.reason_code ? esc(o.reason_code) : 'no failure code'}</small></div>
-    ${rep.length ? `<p><b>Repeated stop:</b> ${o.repeated_stops.map((d) => `<span class="chip rep">${esc(d.stop_id)} × ${d.times}</span>`).join(' ')}</p>` : ''}
+    <div class="decision ${DECISION_STYLE[o.decision] || 'warn'}"><span>${esc(decisionText(o.decision))}</span>
+      <small dir="ltr">${o.reason_code ? esc(o.reason_code) : t('o.no_code')}</small></div>
+    ${rep.length ? `<p><b>${t('o.repeated')}</b> ${o.repeated_stops.map((d) => `<span class="chip rep" dir="ltr">${esc(d.stop_id)} × ${d.times}</span>`).join(' ')}</p>` : ''}
     <dl class="kv">
-      <dt>Why</dt><dd>${esc(o.reason)}</dd>
-      <dt>What happens next</dt><dd>${esc(o.next_action)}</dd>
-      <dt>Requested stops (B4)</dt><dd>${chips(o.requested_stop_ids)}</dd>
-      <dt>T5 returned</dt><dd>${o.ordered_stop_ids?.length ? chips(o.ordered_stop_ids, rep) : '<span class="muted">no route</span>'}</dd>
-      <dt>Truck load</dt><dd>${o.load_kg ?? '—'} / ${o.capacity_kg ?? '—'} kg${o.dropped_stops?.length ? ` · left for next trip: ${o.dropped_stops.map((d) => esc(d.bin_id)).join(', ')}` : ''}</dd>
-      <dt>Avoided segments</dt><dd>${(o.avoid_segment_ids || []).map(esc).join(', ') || 'none'}</dd>
-      <dt>Final result</dt><dd><b>${esc(DECISION_TEXT[o.final_decision] || o.final_decision)}</b>${o.final_route_id ? ` · ${esc(o.final_route_id)}` : ''}</dd>
+      <dt>${t('o.why')}</dt><dd>${esc(reason)}</dd>
+      <dt>${t('o.next')}</dt><dd>${esc(next)}</dd>
+      <dt>${t('o.requested')}</dt><dd>${chips(o.requested_stop_ids)}</dd>
+      <dt>${t('o.returned')}</dt><dd>${o.ordered_stop_ids?.length ? chips(o.ordered_stop_ids, rep) : `<span class="muted">${t('o.no_route')}</span>`}</dd>
+      <dt>${t('o.load')}</dt><dd>${o.load_kg ?? '—'} / ${o.capacity_kg ?? '—'} ${t('unit.kg')}${o.dropped_stops?.length ? ` · ${t('o.left')}: ${o.dropped_stops.map((d) => esc(d.bin_id)).join(', ')}` : ''}</dd>
+      <dt>${t('o.avoided')}</dt><dd>${(o.avoid_segment_ids || []).map(esc).join(', ') || t('o.none')}</dd>
+      <dt>${t('o.final')}</dt><dd><b>${esc(decisionText(o.final_decision))}</b>${o.final_route_id ? ` · ${esc(o.final_route_id)}` : ''}</dd>
     </dl>
-    <h3>Attempts</h3><ul class="attempts">${attempts || '<li>none</li>'}</ul>
-    <p class="muted">Simulation time ${esc(r.simulation_time)} · Hub ${esc(r.hub_mode)} · ${esc(r.version?.version || '')}${r.version?.commit_short ? ` @ ${esc(r.version.commit_short)}` : ''}
-      · <a href="/api/cases/runs/${r.run_id}" download="run_${r.case_id}_${r.run_id.slice(0, 8)}.json">Download run log</a></p>
+    <h3>${t('o.attempts')}</h3><ul class="attempts">${attempts || `<li>${t('o.none')}</li>`}</ul>
+    <p class="muted">${t('o.sim')} <span dir="ltr">${esc(r.simulation_time)}</span> · Hub ${esc(r.hub_mode)} · <span dir="ltr">${esc(r.version?.version || '')}${r.version?.commit_short ? ` @ ${esc(r.version.commit_short)}` : ''}</span>
+      · <a href="/api/cases/runs/${r.run_id}" download="run_${r.case_id}_${r.run_id.slice(0, 8)}.json">${t('o.download')}</a></p>
     ${(r.notes || []).map((n) => `<p class="muted">ℹ ${esc(n)}</p>`).join('')}`;
 
   const i = r.inputs;
+  const kg = t('unit.kg');
   $('#caseInputs').innerHTML = `<dl class="kv">
-      <dt>Simulation time</dt><dd>${esc(r.simulation_time)}</dd>
-      <dt>Truck</dt><dd>${esc(i.truck.truck_id)} · capacity ${i.truck.capacity_kg} kg · load ${i.truck.load_kg} kg</dd>
-      <dt>Road closures (T2)</dt><dd>${i.road_closures.map(esc).join(', ') || 'none'}</dd>
-      <dt>Resident report (B2)</dt><dd>${i.resident_report ? `${esc(i.resident_report.description)} <span class="muted">(${i.resident_report.lat}, ${i.resident_report.lon})</span>${r.resident_report ? `<br><span class="muted">→ ${esc(r.resident_report.report_id)} · ${esc(r.resident_report.category)} at ${esc(r.resident_report.bin_id || '—')}</span>` : ''}` : 'none'}</dd>
-      <dt>Horizon / Eid mode</dt><dd>${i.horizon_h} h / ${i.holiday_mode ? 'on' : 'off'}</dd>
-      <dt>T5 answer (mock)</dt><dd>${esc(i.transportation_response.mode)}${i.transportation_response.duplicate_stop_id ? ` · ${esc(i.transportation_response.duplicate_stop_id)}` : ''}</dd>
+      <dt>${t('in.sim')}</dt><dd dir="ltr">${esc(r.simulation_time)}</dd>
+      <dt>${t('in.truck')}</dt><dd>${esc(i.truck.truck_id)} · ${t('in.capacity')} ${i.truck.capacity_kg} ${kg} · ${t('in.load')} ${i.truck.load_kg} ${kg}</dd>
+      <dt>${t('in.closures')}</dt><dd>${i.road_closures.map(esc).join(', ') || t('o.none')}</dd>
+      <dt>${t('in.report')}</dt><dd>${i.resident_report ? `<bdi>${esc(i.resident_report.description)}</bdi> <span class="muted">(${i.resident_report.lat}, ${i.resident_report.lon})</span>${r.resident_report ? `<br><span class="muted" dir="ltr">→ ${esc(r.resident_report.report_id)} · ${esc(r.resident_report.category)} @ ${esc(r.resident_report.bin_id || '—')}</span>` : ''}` : t('o.none')}</dd>
+      <dt>${t('in.horizon')}</dt><dd>${i.horizon_h} ${t('unit.h')} / ${i.holiday_mode ? t('in.on') : t('in.off')}</dd>
+      <dt>${t('in.t5')}</dt><dd dir="ltr">${esc(i.transportation_response.mode)}${i.transportation_response.duplicate_stop_id ? ` · ${esc(i.transportation_response.duplicate_stop_id)}` : ''}</dd>
     </dl>
-    <table class="table small"><tr><th>Container</th><th>Fill %</th><th>Rate %/h</th><th>B3 priority</th></tr>
-      ${i.bin_readings.map((b) => { const p = r.prioritized_stops.find((s) => s.bin_id === b.bin_id); return `<tr><td>${esc(b.bin_id)}</td><td>${b.fill_pct}</td><td>${b.rate_pct_per_h}</td><td>${p ? `${p.priority} (full in ${p.hours_to_full} h)` : '<span class="muted">not selected</span>'}</td></tr>`; }).join('')}</table>`;
+    <table class="table small"><tr><th>${t('th.container')}</th><th>${t('m.fill')}</th><th>${t('m.rate')}</th><th>${t('in.priority')}</th></tr>
+      ${i.bin_readings.map((b) => { const p = r.prioritized_stops.find((s) => s.bin_id === b.bin_id); return `<tr><td>${esc(b.bin_id)}</td><td>${b.fill_pct}</td><td>${b.rate_pct_per_h}</td><td>${p ? `${p.priority} (${t('in.full_in', { h: p.hours_to_full })})` : `<span class="muted">${t('in.not_selected')}</span>`}</td></tr>`; }).join('')}</table>`;
 
   const cmp = r.comparison;
-  $('#caseCompare').innerHTML = cmp ? `<p class="${cmp.pass ? 'pass' : 'fail'}">${cmp.pass ? '✔ Actual result matches the expected result' : '✘ Actual result differs from the expected result'}</p>
-    <table class="table small"><tr><th>Field</th><th>Expected</th><th>Actual</th><th></th></tr>
-    ${cmp.checks.map((c) => `<tr><td>${esc(c.field)}</td><td><code>${esc(JSON.stringify(c.expected))}</code></td><td><code>${esc(JSON.stringify(c.actual))}</code></td><td class="${c.pass ? 'pass' : 'fail'}">${c.pass ? '✔' : '✘'}</td></tr>`).join('')}</table>`
-    : '<p class="muted">This input has no "expected" block (manual entry). The badge above compares it with the last JSON run.</p>';
+  $('#caseCompare').innerHTML = cmp ? `<p class="${cmp.pass ? 'pass' : 'fail'}">${cmp.pass ? t('cmp.match') : t('cmp.differ')}</p>
+    <table class="table small"><tr><th>${t('cmp.field')}</th><th>${t('cmp.expected')}</th><th>${t('cmp.actual')}</th><th></th></tr>
+    ${cmp.checks.map((c) => `<tr><td>${esc(c.field)}</td><td dir="ltr"><code>${esc(JSON.stringify(c.expected))}</code></td><td dir="ltr"><code>${esc(JSON.stringify(c.actual))}</code></td><td class="${c.pass ? 'pass' : 'fail'}">${c.pass ? '✔' : '✘'}</td></tr>`).join('')}</table>`
+    : `<p class="muted">${t('cmp.manual')}</p>`;
   renderEquivalence(r.equivalence);
 
-  $('#caseAgents').innerHTML = r.agents.map((a) => `<div class="col ${a.participated ? '' : 'off'}"><h3>${a.participated ? '✔' : '—'} ${esc(a.code)} ${esc(a.display_name)}</h3>
-    <ol>${a.actions.map((x) => `<li><span class="badge ${x.status === 'error' ? 'red' : x.status === 'waiting' ? 'orange' : ''}">${esc(x.status)}</span> ${esc(x.summary)}</li>`).join('') || '<li class="muted">did not take part</li>'}</ol></div>`).join('');
+  $('#caseAgents').innerHTML = r.agents.map((a) => `<div class="col ${a.participated ? '' : 'off'}"><h3>${a.participated ? '✔' : '—'} ${esc(a.code)} ${esc(agentName(a.code, a.display_name))}</h3>
+    <ol>${a.actions.map((x) => `<li><span class="badge ${x.status === 'error' ? 'red' : x.status === 'waiting' ? 'orange' : ''}">${esc(stLabel(x.status))}</span> <bdi>${esc(x.summary)}</bdi></li>`).join('') || `<li class="muted">${t('ag.none')}</li>`}</ol></div>`).join('');
 
-  $('#caseMsgs').innerHTML = `<tr><th>Dir</th><th>Contract</th><th>Type</th><th>R</th><th>Partner</th><th>Status</th><th>Outcome</th></tr>${r.partner_messages.map((m, k) => `<tr class="click" data-k="${k}">
-    <td>${m.direction === 'out' ? '⬆ out' : '⬇ in'}</td><td><code>${esc(m.name)}</code></td><td>${esc(m.message_type)}</td><td>${esc(m.relationship_id || '')}</td>
+  $('#caseMsgs').innerHTML = `<tr><th>${t('msg.dir')}</th><th>${t('msg.contract')}</th><th>${t('msg.type')}</th><th>R</th><th>${t('msg.partner')}</th><th>${t('msg.status')}</th><th>${t('msg.outcome')}</th></tr>${r.partner_messages.map((m, k) => `<tr class="click" data-k="${k}">
+    <td>${m.direction === 'out' ? t('msg.out') : t('msg.in')}</td><td><code>${esc(m.name)}</code></td><td>${esc(m.message_type)}</td><td>${esc(m.relationship_id || '')}</td>
     <td>${esc(m.partner)}</td><td>${esc(m.status || '')}</td><td class="muted">${esc(m.outcome)}</td></tr>`).join('')}`;
   $('#caseMsgs').querySelectorAll('tr.click').forEach((tr) => tr.addEventListener('click', () => {
     const pre = $('#caseJson');
@@ -221,9 +228,20 @@ function renderCase(r) {
 
 function renderEquivalence(eq) {
   $('#caseEquiv').innerHTML = eq
-    ? `<span class="badge ${eq.same_decision ? '' : 'red'}">JSON (${esc(eq.json_case_id)}) vs manual: inputs ${eq.same_inputs ? 'same' : 'different'} · decision ${eq.same_decision ? 'same ✔' : 'different ✘'}</span>`
-    : '<span class="muted">Run the same inputs as JSON and manually to compare.</span>';
+    ? `<span class="badge ${eq.same_decision ? '' : 'red'}">${t('eq.badge', { id: esc(eq.json_case_id), inputs: eq.same_inputs ? t('eq.same') : t('eq.different'), decision: eq.same_decision ? `${t('eq.same')} ✔` : `${t('eq.different')} ✘` })}</span>`
+    : `<span class="muted">${t('eq.none')}</span>`;
 }
+
+// ---------- language switch ----------
+document.addEventListener('langchange', () => {
+  if (S) {
+    const c = manualCase();
+    fillManual(c);
+  }
+  if (CASE_STATE.last) renderCase(CASE_STATE.last);
+  else $('#caseOutcome').innerHTML = `<p class="muted">${t('case.no_run')}</p>`;
+  if (CASE_STATE.error) showError(CASE_STATE.error);
+});
 
 // ---------- start ----------
 (async () => {

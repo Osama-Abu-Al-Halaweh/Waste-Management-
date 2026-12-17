@@ -190,3 +190,24 @@ footer { text-align: center; color: var(--muted); font-size: 11px; padding: 20px
 .pass { color: var(--mid); font-weight: 700; }
 .fail { color: var(--red); font-weight: 700; }
 .check.inline { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-left: 10px; }
+
+/* ---------- Arabic / right-to-left ---------- */
+.btn.lang { background: #fff; color: var(--dark); font-weight: 700; min-width: 74px; }
+.btn.lang:hover { background: var(--pale); }
+html[lang="ar"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Arial", sans-serif; }
+[dir="rtl"] .table th { text-align: right; }
+[dir="rtl"] .kpi { border-left: 1px solid var(--line); border-right: 4px solid var(--leaf); }
+[dir="rtl"] .kpi.warn { border-right-color: var(--orange); }
+[dir="rtl"] .kpi.alert { border-right-color: var(--red); }
+[dir="rtl"] .tag { margin-left: 0; margin-right: 6px; }
+[dir="rtl"] .dot { margin-right: 0; margin-left: 4px; }
+[dir="rtl"] .feed .st { margin-right: 0; margin-left: 6px; }
+[dir="rtl"] .attempts li { border-left: 0; border-right: 3px solid var(--line); }
+[dir="rtl"] .attempts li.ROUTE_ACCEPTED { border-right-color: var(--leaf); }
+[dir="rtl"] .attempts li.ROUTE_REJECTED { border-right-color: var(--red); }
+[dir="rtl"] .attempts li.ROUTE_UNAVAILABLE { border-right-color: var(--orange); }
+[dir="rtl"] .agent-trace ol { padding-left: 0; padding-right: 18px; }
+[dir="rtl"] .check.inline { margin-left: 0; margin-right: 10px; }
+/* code, JSON, IDs and the map keep left-to-right */
+[dir="rtl"] #map, [dir="rtl"] #caseText, [dir="rtl"] pre, [dir="rtl"] code, [dir="rtl"] .flow { direction: ltr; }
+[dir="rtl"] #caseText, [dir="rtl"] pre { text-align: left; }

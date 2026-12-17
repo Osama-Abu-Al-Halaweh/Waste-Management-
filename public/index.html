@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,27 +12,28 @@
     <div class="brand">
       <div class="logo">♻</div>
       <div>
-        <h1>Palestine Smart Waste</h1>
-        <p>Smart City Multi-Agent Ecosystem · module <code>waste</code> · contract v3.0 · <span id="versionTag">…</span></p>
+        <h1 data-i18n="app.title">Palestine Smart Waste</h1>
+        <p><span data-i18n="app.subtitle">Smart City Multi-Agent Ecosystem</span> · module <code>waste</code> · contract v3.0 · <span id="versionTag" dir="ltr">…</span></p>
       </div>
     </div>
     <div class="top-actions">
+      <button class="btn lang" id="langBtn" title="Language / اللغة">عربي</button>
       <span id="hubPill" class="pill">Hub: …</span>
-      <label class="switch" title="Ramadan / Eid: waste grows faster (Prediction agent)">
-        <input type="checkbox" id="holidayToggle"> <span>Eid mode</span>
+      <label class="switch" data-i18n-title="hdr.eid_title" title="Ramadan / Eid: waste grows faster (Prediction agent)">
+        <input type="checkbox" id="holidayToggle"> <span data-i18n="hdr.eid">Eid mode</span>
       </label>
-      <button class="btn ghost" id="resetBtn" title="Reset the demo database">Reset demo</button>
-      <span id="clock" class="clock" title="Simulation clock"></span>
+      <button class="btn ghost" id="resetBtn" data-i18n="hdr.reset" data-i18n-title="hdr.reset_title" title="Reset the demo database">Reset demo</button>
+      <span id="clock" class="clock" dir="ltr"></span>
     </div>
   </header>
 
   <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="dashboard">Dashboard</button>
-    <button class="tab hl" data-tab="cases">▶ Case Runner</button>
-    <button class="tab" data-tab="agents">AI Agents</button>
-    <button class="tab" data-tab="actions">Residents &amp; Crew</button>
-    <button class="tab" data-tab="integration">Integration</button>
-    <button class="tab" data-tab="scenarios">Scenarios</button>
+    <button class="tab active" data-tab="dashboard" data-i18n="tab.dashboard">Dashboard</button>
+    <button class="tab hl" data-tab="cases" data-i18n="tab.cases">▶ Case Runner</button>
+    <button class="tab" data-tab="agents" data-i18n="tab.agents">AI Agents</button>
+    <button class="tab" data-tab="actions" data-i18n="tab.actions">Residents &amp; Crew</button>
+    <button class="tab" data-tab="integration" data-i18n="tab.integration">Integration</button>
+    <button class="tab" data-tab="scenarios" data-i18n="tab.scenarios">Scenarios</button>
   </nav>
 
   <main>
@@ -42,97 +43,100 @@
       <div class="grid-2">
         <div class="card map-card">
           <div class="card-head">
-            <h2>City map · Hebron (synthetic)</h2>
+            <h2 data-i18n="dash.map">City map · Hebron (synthetic)</h2>
             <div class="legend">
-              <span><i class="dot normal"></i>normal</span><span><i class="dot almost_full"></i>almost full</span>
-              <span><i class="dot full"></i>full</span><span><i class="dot overflowing"></i>overflowing</span>
-              <span><i class="dot hold"></i>on hold</span><span>🚛 truck</span>
+              <span><i class="dot normal"></i><span data-i18n="st.normal">normal</span></span>
+              <span><i class="dot almost_full"></i><span data-i18n="st.almost_full">almost full</span></span>
+              <span><i class="dot full"></i><span data-i18n="st.full">full</span></span>
+              <span><i class="dot overflowing"></i><span data-i18n="st.overflowing">overflowing</span></span>
+              <span><i class="dot hold"></i><span data-i18n="st.hold">on hold</span></span>
+              <span>🚛 <span data-i18n="dash.truck">truck</span></span>
             </div>
           </div>
           <div id="map"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h2>Containers</h2>
-            <button class="btn" id="planBtn">Plan collection now</button>
+            <h2 data-i18n="dash.containers">Containers</h2>
+            <button class="btn" id="planBtn" data-i18n="dash.plan">Plan collection now</button>
           </div>
           <table class="table" id="binsTable"></table>
           <div id="routeBox" class="route-box"></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Latest agent activity</h2><span class="muted">every step is also sent to the platform as <code>agent_activity</code></span></div>
+        <div class="card-head"><h2 data-i18n="dash.activity">Latest agent activity</h2><span class="muted" data-i18n="dash.activity_note">every step is also sent to the platform as agent_activity</span></div>
         <ul class="feed" id="feedShort"></ul>
       </div>
     </section>
 
     <!-- CASE RUNNER -->
     <section class="view" id="view-cases">
-      <p class="muted intro"><b>SCN-waste-market (R06).</b> Load a case file or type the same inputs by hand. Both use the same workflow
+      <p class="muted intro" data-i18n-html="case.intro"><b>SCN-waste-market (R06).</b> Load a case file or type the same inputs by hand. Both use the same workflow
         (B1 → B2 → B3 → B4 → Transportation T5 → B4 → B5) and must give the same decision. Every run starts from the same clean state
         at the fixed simulation time in the case, so cases can run in any order. A broken file is rejected before anything changes.</p>
       <div class="grid-2 top">
         <div class="card">
           <div class="subtabs">
-            <button class="subtab active" data-sub="json">JSON file</button>
-            <button class="subtab" data-sub="manual">Manual entry</button>
+            <button class="subtab active" data-sub="json" data-i18n="case.json_tab">JSON file</button>
+            <button class="subtab" data-sub="manual" data-i18n="case.manual_tab">Manual entry</button>
           </div>
           <div class="sub active" id="sub-json">
             <div class="row3">
-              <select id="caseSelect"></select>
-              <button class="btn ghost" id="caseLoadBtn">Load</button>
-              <label class="btn ghost file">Upload .json<input type="file" id="caseFile" accept=".json,application/json"></label>
+              <select id="caseSelect" dir="ltr"></select>
+              <button class="btn ghost" id="caseLoadBtn" data-i18n="case.load">Load</button>
+              <label class="btn ghost file"><span data-i18n="case.upload">Upload .json</span><input type="file" id="caseFile" accept=".json,application/json"></label>
             </div>
-            <textarea id="caseText" rows="16" spellcheck="false" placeholder="Choose a case file or paste JSON here"></textarea>
+            <textarea id="caseText" rows="16" spellcheck="false" dir="ltr" data-i18n-ph="case.text_ph" placeholder="Choose a case file or paste JSON here"></textarea>
             <div class="row3">
-              <button class="btn" id="caseRunJson">▶ Run JSON case</button>
-              <button class="btn ghost" id="caseToManual">Copy inputs to manual form</button>
+              <button class="btn" id="caseRunJson" data-i18n="case.run_json">▶ Run JSON case</button>
+              <button class="btn ghost" id="caseToManual" data-i18n="case.to_manual">Copy inputs to manual form</button>
             </div>
           </div>
           <div class="sub" id="sub-manual">
             <form id="manualForm" class="form">
               <div class="row">
-                <label>Simulation time (fixed) <input name="simulation_time" value="2026-12-05T10:42:00+02:00"></label>
-                <label>Horizon (h) <input name="horizon_h" type="number" step="0.5" value="4"></label>
+                <label><span data-i18n="m.sim_time">Simulation time (fixed)</span> <input name="simulation_time" dir="ltr" value="2026-12-05T10:42:00+02:00"></label>
+                <label><span data-i18n="m.horizon">Horizon (h)</span> <input name="horizon_h" type="number" step="0.5" value="4"></label>
               </div>
               <div class="row">
-                <label>Truck capacity (kg) <input name="capacity_kg" type="number" value="600"></label>
-                <label>Truck load now (kg) <input name="load_kg" type="number" value="0"></label>
+                <label><span data-i18n="m.capacity">Truck capacity (kg)</span> <input name="capacity_kg" type="number" value="600"></label>
+                <label><span data-i18n="m.load">Truck load now (kg)</span> <input name="load_kg" type="number" value="0"></label>
               </div>
               <table class="table small" id="manualBins"></table>
-              <label class="check"><input type="checkbox" name="closed" checked> SEG-DEMO-01 closed (Transportation T2 sends road.closed)</label>
-              <label class="check"><input type="checkbox" name="holiday_mode"> Eid mode (waste grows faster)</label>
-              <label class="check"><input type="checkbox" name="has_report" checked> Resident report</label>
-              <label>Report text <input name="report_description" value="Garbage piled next to the container at the vegetable market, lots of cardboard boxes"></label>
+              <label class="check"><input type="checkbox" name="closed" checked> <span data-i18n="m.closed">SEG-DEMO-01 closed (Transportation T2 sends road.closed)</span></label>
+              <label class="check"><input type="checkbox" name="holiday_mode"> <span data-i18n="m.eid">Eid mode (waste grows faster)</span></label>
+              <label class="check"><input type="checkbox" name="has_report" checked> <span data-i18n="m.report">Resident report</span></label>
+              <label><span data-i18n="m.report_text">Report text</span> <input name="report_description" value="Garbage piled next to the container at the vegetable market, lots of cardboard boxes"></label>
               <div class="row">
-                <label>Report lat <input name="report_lat" type="number" step="0.0001" value="31.5301"></label>
-                <label>Report lon <input name="report_lon" type="number" step="0.0001" value="35.1001"></label>
+                <label><span data-i18n="m.lat">Report lat</span> <input name="report_lat" type="number" step="0.0001" value="31.5301"></label>
+                <label><span data-i18n="m.lon">Report lon</span> <input name="report_lon" type="number" step="0.0001" value="35.1001"></label>
               </div>
               <div class="row">
-                <label>How T5 answers (mock Hub)
-                  <select name="t5_mode"><option value="route">valid route</option><option value="duplicate_stop">route with a repeated stop</option><option value="unavailable">service unavailable</option></select></label>
-                <label>Repeated stop <select name="dup_stop"></select></label>
+                <label><span data-i18n="m.t5">How T5 answers (mock Hub)</span>
+                  <select name="t5_mode"><option value="route" data-i18n="m.t5_route">valid route</option><option value="duplicate_stop" data-i18n="m.t5_dup">route with a repeated stop</option><option value="unavailable" data-i18n="m.t5_unav">service unavailable</option></select></label>
+                <label><span data-i18n="m.dup">Repeated stop</span> <select name="dup_stop"></select></label>
               </div>
               <div class="row3">
-                <button class="btn" type="submit">▶ Run manual entry</button>
-                <button class="btn ghost" type="button" id="manualDownload">Download as JSON</button>
+                <button class="btn" type="submit" data-i18n="m.run">▶ Run manual entry</button>
+                <button class="btn ghost" type="button" id="manualDownload" data-i18n="m.download">Download as JSON</button>
               </div>
             </form>
           </div>
           <div class="alert" id="caseError" hidden></div>
         </div>
         <div class="card outcome-card">
-          <div class="card-head"><h2>Outcome</h2><span class="muted" id="caseMeta"></span></div>
-          <div id="caseOutcome"><p class="muted">Run a case to see the decision.</p></div>
+          <div class="card-head"><h2 data-i18n="case.outcome">Outcome</h2><span class="muted" id="caseMeta"></span></div>
+          <div id="caseOutcome"><p class="muted" data-i18n="case.no_run">Run a case to see the decision.</p></div>
         </div>
       </div>
       <div class="grid-2">
-        <div class="card"><div class="card-head"><h2>Loaded inputs</h2><span class="muted">what the server actually used</span></div><div id="caseInputs"><p class="muted">—</p></div></div>
-        <div class="card"><div class="card-head"><h2>Expected vs actual</h2><span id="caseEquiv"></span></div><div id="caseCompare"><p class="muted">—</p></div></div>
+        <div class="card"><div class="card-head"><h2 data-i18n="case.inputs">Loaded inputs</h2><span class="muted" data-i18n="case.inputs_note">what the server actually used</span></div><div id="caseInputs"><p class="muted">—</p></div></div>
+        <div class="card"><div class="card-head"><h2 data-i18n="case.compare">Expected vs actual</h2><span id="caseEquiv"></span></div><div id="caseCompare"><p class="muted">—</p></div></div>
       </div>
-      <div class="card"><div class="card-head"><h2>Participating agents and their actions</h2><span class="muted">from agent_activity with this run's correlation_id</span></div><div class="agent-trace" id="caseAgents"></div></div>
-      <div class="card"><div class="card-head"><h2>Partner messages (through the Hub)</h2><span class="muted">click a row to see the envelope</span></div>
-        <table class="table small" id="caseMsgs"></table><pre class="json" id="caseJson" hidden></pre></div>
+      <div class="card"><div class="card-head"><h2 data-i18n="case.agents">Participating agents and their actions</h2><span class="muted" data-i18n="case.agents_note">from agent_activity with this run's correlation_id</span></div><div class="agent-trace" id="caseAgents"></div></div>
+      <div class="card"><div class="card-head"><h2 data-i18n="case.msgs">Partner messages (through the Hub)</h2><span class="muted" data-i18n="case.msgs_note">click a row to see the envelope</span></div>
+        <table class="table small" id="caseMsgs"></table><pre class="json" id="caseJson" dir="ltr" hidden></pre></div>
     </section>
 
     <!-- AGENTS -->
@@ -140,12 +144,12 @@
       <div class="agents" id="agentCards"></div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h2>Workflow &amp; partner links</h2><span class="muted">lines light up when agents exchange data</span></div>
-          <svg id="flow" viewBox="0 0 760 520" class="flow"></svg>
+          <div class="card-head"><h2 data-i18n="ag.flow">Workflow &amp; partner links</h2><span class="muted" data-i18n="ag.flow_note">lines light up when agents exchange data</span></div>
+          <svg id="flow" viewBox="0 0 760 520" class="flow" dir="ltr"></svg>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Activity feed</h2>
-            <select id="feedFilter"><option value="">All agents</option></select>
+          <div class="card-head"><h2 data-i18n="ag.feed">Activity feed</h2>
+            <select id="feedFilter"><option value="" data-i18n="ag.all">All agents</option></select>
           </div>
           <ul class="feed tall" id="feed"></ul>
         </div>
@@ -156,56 +160,56 @@
     <section class="view" id="view-actions">
       <div class="grid-3">
         <div class="card">
-          <h2>Report a problem <span class="tag">Resident</span></h2>
-          <p class="muted">Handled by B2 Citizen Reports. Click the map on the Dashboard to pick a location, or choose a container.</p>
+          <h2><span data-i18n="rc.report">Report a problem</span> <span class="tag" data-i18n="rc.resident">Resident</span></h2>
+          <p class="muted" data-i18n="rc.report_note">Handled by B2 Citizen Reports. Click the map on the Dashboard to pick a location, or choose a container.</p>
           <form id="reportForm" class="form">
-            <label>Description (Arabic or English)
+            <label><span data-i18n="rc.desc">Description (Arabic or English)</span>
               <textarea name="description" rows="3" placeholder="e.g. الحاوية مليانة وفي كرتون جنبها" required></textarea></label>
-            <label>Near container
+            <label><span data-i18n="rc.near">Near container</span>
               <select name="bin" id="reportBin"></select></label>
             <div class="row">
-              <label>Lat <input name="lat" step="0.0001" type="number" required></label>
-              <label>Lon <input name="lon" step="0.0001" type="number" required></label>
+              <label><span data-i18n="rc.lat">Lat</span> <input name="lat" step="0.0001" type="number" required></label>
+              <label><span data-i18n="rc.lon">Lon</span> <input name="lon" step="0.0001" type="number" required></label>
             </div>
-            <label>Photo (name only, demo) <input name="photo_name" placeholder="photo.jpg"></label>
-            <button class="btn">Send report</button>
+            <label><span data-i18n="rc.photo">Photo (name only, demo)</span> <input name="photo_name" placeholder="photo.jpg"></label>
+            <button class="btn" data-i18n="rc.send">Send report</button>
           </form>
           <div class="result" id="reportResult"></div>
         </div>
         <div class="card">
-          <h2>Container status <span class="tag">Crew round</span></h2>
-          <p class="muted">Handled by B1 Bin Monitoring. Smoke opens an incident and holds collection until Emergency reviews it.</p>
+          <h2><span data-i18n="rc.status">Container status</span> <span class="tag" data-i18n="rc.crew">Crew round</span></h2>
+          <p class="muted" data-i18n="rc.status_note">Handled by B1 Bin Monitoring. Smoke opens an incident and holds collection until Emergency reviews it.</p>
           <form id="crewForm" class="form">
-            <label>Container <select name="bin_id" id="crewBin"></select></label>
-            <label>Fill level: <b id="fillVal">80</b>%
+            <label><span data-i18n="rc.container">Container</span> <select name="bin_id" id="crewBin"></select></label>
+            <label><span><span data-i18n="rc.fill">Fill level:</span> <b id="fillVal">80</b>%</span>
               <input type="range" name="fill_pct" min="0" max="100" value="80" id="fillRange"></label>
-            <label class="check"><input type="checkbox" name="smoke"> Smoke / burning seen</label>
-            <button class="btn">Send status</button>
+            <label class="check"><input type="checkbox" name="smoke"> <span data-i18n="rc.smoke">Smoke / burning seen</span></label>
+            <button class="btn" data-i18n="rc.send_status">Send status</button>
           </form>
           <div class="result" id="crewResult"></div>
-          <h3>Sorting guide</h3>
-          <form id="sortForm" class="form inline"><input name="item" placeholder="plastic bottle / كرتون / خضار"><button class="btn ghost">Ask</button></form>
+          <h3 data-i18n="rc.guide">Sorting guide</h3>
+          <form id="sortForm" class="form inline"><input name="item" placeholder="plastic bottle / كرتون / خضار"><button class="btn ghost" data-i18n="rc.ask">Ask</button></form>
           <div class="result" id="sortResult"></div>
         </div>
         <div class="card">
-          <h2>Services <span class="tag">B5 Coordination</span></h2>
-          <h3>Aggregate weights → Education (R24)</h3>
+          <h2><span data-i18n="rc.services">Services</span> <span class="tag">B5</span></h2>
+          <h3 data-i18n="rc.weights">Aggregate weights → Education (R24)</h3>
           <form id="summaryForm" class="form inline">
             <select name="zone_id" id="summaryZone"></select>
             <select name="material"><option>mixed</option><option>organic</option><option>cardboard</option><option>plastic</option></select>
-            <button class="btn ghost">Publish last 24 h</button>
+            <button class="btn ghost" data-i18n="rc.publish">Publish last 24 h</button>
           </form>
           <div class="result" id="summaryResult"></div>
-          <h3>Medical waste (R12) · dedicated mock service</h3>
+          <h3 data-i18n="rc.medical">Medical waste (R12) · dedicated mock service</h3>
           <ul class="mini" id="medList"></ul>
-          <h3>Organic pickups (R28) &amp; Energy intake (R17)</h3>
+          <h3 data-i18n="rc.organic">Organic pickups (R28) &amp; Energy intake (R17)</h3>
           <ul class="mini" id="orgList"></ul>
-          <h3>Published summaries</h3>
+          <h3 data-i18n="rc.summaries">Published summaries</h3>
           <ul class="mini" id="sumList"></ul>
         </div>
       </div>
       <div class="card">
-        <h2>Reports</h2>
+        <h2 data-i18n="rc.reports">Reports</h2>
         <table class="table" id="reportsTable"></table>
       </div>
     </section>
@@ -213,39 +217,40 @@
     <!-- INTEGRATION -->
     <section class="view" id="view-integration">
       <div class="card">
-        <div class="card-head"><h2>Hub connection</h2>
-          <span><button class="btn ghost" id="hubCheckBtn">Check Hub now</button>
-          <label class="check inline"><input type="checkbox" id="hubOutage"> Simulate Hub outage (mock)</label></span></div>
-        <div id="hubCheck" class="muted">Mode, URL, health and the relationships enabled for this module.</div>
+        <div class="card-head"><h2 data-i18n="in.hub">Hub connection</h2>
+          <span><button class="btn ghost" id="hubCheckBtn" data-i18n="in.check">Check Hub now</button>
+          <label class="check inline"><input type="checkbox" id="hubOutage"> <span data-i18n="in.outage">Simulate Hub outage (mock)</span></label></span></div>
+        <div id="hubCheck" class="muted" data-i18n="in.hub_note">Mode, URL, health and the relationships enabled for this module.</div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Relationships (Waste)</h2>
-          <span class="muted">Phase 1: R06, R24 · Phase 2: R12, R17, R21, R26, R28. Partner status stays NOT TESTED until a joint test with the real team.</span></div>
+        <div class="card-head"><h2 data-i18n="in.rels">Relationships (Waste)</h2>
+          <span class="muted" data-i18n="in.rels_note">Phase 1: R06, R24 · Phase 2: R12, R17, R21, R26, R28. Partner status stays NOT TESTED until a joint test with the real team.</span></div>
         <table class="table" id="relTable"></table>
       </div>
       <div class="grid-2">
         <div class="card">
-          <div class="card-head"><h2>Message log (via Hub)</h2><span class="muted">click a row for the JSON envelope · <label><input type="checkbox" id="showFleet"> show fleet positions</label></span></div>
+          <div class="card-head"><h2 data-i18n="in.log">Message log (via Hub)</h2><span class="muted"><span data-i18n="in.log_note">click a row for the JSON envelope</span> · <label><input type="checkbox" id="showFleet"> <span data-i18n="in.fleet">show fleet positions</span></label></span></div>
           <table class="table small" id="msgTable"></table>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Tasks</h2><span class="muted">request → ack → status</span></div>
+          <div class="card-head"><h2 data-i18n="in.tasks">Tasks</h2><span class="muted">request → ack → status</span></div>
           <table class="table small" id="taskTable"></table>
-          <pre class="json" id="jsonView">Select a message to see its envelope.</pre>
+          <pre class="json" id="jsonView" dir="ltr" data-i18n="in.select_msg">Select a message to see its envelope.</pre>
         </div>
       </div>
     </section>
 
     <!-- SCENARIOS -->
     <section class="view" id="view-scenarios">
-      <p class="muted intro">Waste scenario assignments from the Shared Technical Reference §10. In mock mode the partner side is simulated so we can test our side now. Each run checks the acceptance rules, for the success path and the failure path.</p>
+      <p class="muted intro" data-i18n="sc.intro">Waste scenario assignments from the Shared Technical Reference §10. In mock mode the partner side is simulated so we can test our side now. Each run checks the acceptance rules, for the success path and the failure path.</p>
       <div class="scenarios" id="scenarioCards"></div>
     </section>
   </main>
 
-  <footer>Synthetic data only · no real collection, dispatch or physical control · Waste Management Team (PPU)</footer>
+  <footer data-i18n="app.footer">Synthetic data only · no real collection, dispatch or physical control · Waste Management Team (PPU)</footer>
 
   <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cases.js"></script>
 </body>
