@@ -16,6 +16,7 @@ class MockHub {
     this.inbox = []; // envelopes for waste, polled with a cursor
     this.platformLog = []; // activity + fleet position for the platform
     this.partners = new SimulatedPartners(this, ctx);
+    this.down = false; // simulated Hub outage (Integration tab)
   }
 
   err(status, code, message, messageId) {
@@ -25,6 +26,7 @@ class MockHub {
   }
 
   handle(method, rawPath, body, moduleKey) {
+    if (this.down) throw new Error('connect ECONNREFUSED (simulated Hub outage)');
     const [path, query = ''] = rawPath.split('?');
     if (method === 'GET' && path === '/health') return { status: 200, body: { status: 'ok', version: '3.0', time: isoNow() } };
     if (method === 'POST' && path === '/v1/agents') {

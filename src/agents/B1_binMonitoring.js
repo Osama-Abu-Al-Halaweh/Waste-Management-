@@ -5,6 +5,7 @@ const { Agent } = require('../activity');
 const { binStatus } = require('../db');
 const { isoNow, uuid } = require('../envelope');
 const { haversineM } = require('../geo');
+const { clock } = require('../clock');
 
 const STALE_HOURS = 24;
 
@@ -83,7 +84,7 @@ class BinMonitoringAgent extends Agent {
   }
 
   staleBins() {
-    const limit = Date.now() - STALE_HOURS * 3600_000;
+    const limit = clock.now() - STALE_HOURS * 3600_000;
     return this.bins().filter((b) => !b.last_checked_at || Date.parse(b.last_checked_at) < limit);
   }
 

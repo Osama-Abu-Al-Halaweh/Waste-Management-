@@ -9,7 +9,7 @@ const { matchContract, WASTE_AGENTS, CONTRACTS } = require('../contracts');
 const { checkFields } = require('../envelope');
 const { MockHub } = require('./mockHub');
 
-const RETRY_DELAYS_MS = [2000, 10000, 30000];
+const RETRY_DELAYS_MS = config.RETRY_DELAYS_MS;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class HubAdapter {
@@ -88,6 +88,11 @@ class HubAdapter {
         errors.push('location is required for fleet events');
       }
     }
+    if (!errors.length && env.relationship_id && !config.ENABLED_RIDS.includes(env.relationship_id)) {
+      // Inactive service: never sent as an enabled Hub task (Shared Technical Reference §4).
+      this.store(env, 'out', `not sent: SERVICE_UNAVAILABLE (${env.relationship_id} is not enabled for this module)`);
+      return { ok: false, status: 503, reason_code: 'SERVICE_UNAVAILABLE' };
+    }
     if (errors.length) {
       this.store(env, 'out', `invalid: ${errors.join('; ')}`);
       if (!quiet) console.warn('[adapter] refused to send invalid message:', errors);
@@ -133,6 +138,23 @@ class HubAdapter {
     throw new Error(`incident creation failed: HTTP ${r.status}`);
   }
 
+  /**
+   * Events that could not be delivered while the Hub was down are sent again with the SAME
+   * message_id once the Hub answers (the Hub deduplicates exact replays). Task requests are not
+   * resent: their task was already marked SERVICE_UNAVAILABLE and a new business action needs a new task_id.
+   */
+  async resendFailed() {
+    const rows = this.ctx.q.all(`SELECT message_id, body FROM messages WHERE direction = 'out' AND message_type = 'event'
+      AND outcome LIKE 'failed after retries%' ORDER BY rowid LIMIT 20`);
+    for (const row of rows) {
+      const env = JSON.parse(row.body);
+      try {
+        const r = await this.call('POST', '/v1/events', env);
+        if (r.status === 202 || r.status === 200) this.setOutcome(env, 'stored by Hub (202) after resend');
+      } catch { return; }
+    }
+  }
+
   // ---------- incoming ----------
   async poll() {
     if (this.polling) return;
@@ -145,6 +167,7 @@ class HubAdapter {
       for (const env of r.body.items || []) await this.receive(env);
       // Save the cursor only after the whole batch was processed.
       if (r.body.next_cursor !== undefined) this.ctx.q.kvSet('hub_cursor', r.body.next_cursor);
+      await this.resendFailed();
     } catch (err) {
       this.connected = false;
       this.lastError = err.message;

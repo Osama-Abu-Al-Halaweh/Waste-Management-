@@ -1,0 +1,20 @@
+{
+  "case_format": "waste.case.v1",
+  "scenario_id": "SCN-waste-market",
+  "relationship_id": "R06",
+  "simulation_time": "2026-12-05T10:42:00+02:00",
+  "case_id": "WASTE-MARKET-MISSING-FIELDS",
+  "title": "Valid JSON but missing/invalid fields",
+  "inputs": {
+    "truck": {
+      "truck_id": "TRUCK-DEMO-99",
+      "capacity_kg": -5
+    },
+    "bin_readings": [
+      {
+        "bin_id": "BIN-DEMO-01",
+        "fill_pct": 140
+      }
+    ]
+  }
+}

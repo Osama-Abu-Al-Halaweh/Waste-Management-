@@ -91,7 +91,7 @@ class ScenarioRunner {
     const startedAt = isoNow();
     const stops = A.B3.prioritize({ zone_id: 'ZONE-DEMO-01', extra: ex });
     check('B3 prioritized market containers', stops.length >= 3, stops.map((s) => `${s.bin_id}:${s.priority}`).join(', '));
-    if (variant === 'failure') partners.faults.routeDuplicateStopFor = ex.correlation_id;
+    if (variant === 'failure') partners.routeBehavior.set(ex.correlation_id, { mode: 'duplicate_stop' });
     const firstTask = await A.B4.planCollection({ stops, extra: ex });
     check('B4 sent transportation.route.plan to T5', !!firstTask);
     const req = this.task(firstTask)?.request;

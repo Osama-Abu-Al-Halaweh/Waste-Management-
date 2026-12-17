@@ -1,0 +1,68 @@
+{
+  "case_format": "waste.case.v1",
+  "scenario_id": "SCN-waste-market",
+  "relationship_id": "R06",
+  "simulation_time": "2026-12-05T10:42:00+02:00",
+  "case_id": "WASTE-MARKET-DUPLICATE-STOP",
+  "title": "Market collection: route with a repeated stop is rejected",
+  "description": "Same inputs as the success case. T5 returns ordered_stop_ids with BIN-DEMO-03 twice. B4 rejects the route (every requested stop must appear exactly once), does not dispatch the truck, and asks T5 once for a new route.",
+  "inputs": {
+    "truck": {
+      "truck_id": "TRUCK-DEMO-01",
+      "capacity_kg": 600,
+      "load_kg": 0
+    },
+    "bin_readings": [
+      {
+        "bin_id": "BIN-DEMO-01",
+        "fill_pct": 96,
+        "rate_pct_per_h": 4.5
+      },
+      {
+        "bin_id": "BIN-DEMO-03",
+        "fill_pct": 88,
+        "rate_pct_per_h": 4.5
+      },
+      {
+        "bin_id": "BIN-DEMO-04",
+        "fill_pct": 83,
+        "rate_pct_per_h": 4
+      },
+      {
+        "bin_id": "BIN-DEMO-05",
+        "fill_pct": 72,
+        "rate_pct_per_h": 3
+      }
+    ],
+    "road_closures": [
+      "SEG-DEMO-01"
+    ],
+    "resident_report": {
+      "description": "Garbage piled next to the container at the vegetable market, lots of cardboard boxes",
+      "lat": 31.5301,
+      "lon": 35.1001
+    },
+    "horizon_h": 4,
+    "holiday_mode": false,
+    "transportation_response": {
+      "mode": "duplicate_stop",
+      "duplicate_stop_id": "BIN-DEMO-03"
+    }
+  },
+  "expected": {
+    "decision": "ROUTE_REJECTED",
+    "reason_code": "INVALID_INPUT",
+    "requested_stop_ids": [
+      "BIN-DEMO-01",
+      "BIN-DEMO-03",
+      "BIN-DEMO-04"
+    ],
+    "repeated_stop_ids": [
+      "BIN-DEMO-03"
+    ],
+    "avoid_segment_ids": [
+      "SEG-DEMO-01"
+    ],
+    "final_decision": "ROUTE_ACCEPTED"
+  }
+}

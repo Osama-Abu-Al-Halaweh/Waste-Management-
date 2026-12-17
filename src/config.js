@@ -40,6 +40,13 @@ const config = {
   DB_FILE: env.DB_FILE || path.join(ROOT, 'data', 'waste.db'),
   // Hebron winter time. All timestamps carry an explicit offset as the contract requires.
   TZ_OFFSET_MIN: Number(env.TZ_OFFSET_MIN || 120),
+  // Optional fixed start for the simulation clock, e.g. 2026-12-05T10:42:00+02:00 (shared test clock)
+  SIM_CLOCK_START: env.SIM_CLOCK_START || '',
+  // Relationships Management has enabled for this module. A task/event on any other R ID is not
+  // sent: the adapter answers SERVICE_UNAVAILABLE (503) locally (Shared Technical Reference §4).
+  ENABLED_RIDS: (env.ENABLED_RIDS || 'R06,R12,R17,R21,R24,R26,R28').split(',').map((s) => s.trim()).filter(Boolean),
+  // Retry delays for transient Hub errors (same message_id), in ms
+  RETRY_DELAYS_MS: (env.RETRY_DELAYS_MS || '2000,10000,30000').split(',').map(Number),
   // Fleet position is published every 2 s while a truck moves (Shared Reference §5).
   FLEET_TICK_MS: Number(env.FLEET_TICK_MS || 2000),
   // Ack deadlines (Shared Reference §4, proposed): 30 s for P1/P2, 120 s otherwise.

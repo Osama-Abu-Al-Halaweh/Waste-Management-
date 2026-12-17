@@ -6,6 +6,7 @@
 const { Agent } = require('../activity');
 const { buildEnvelope, isoNow, isoTime, uuid } = require('../envelope');
 const { readFixture } = require('../db');
+const { clock } = require('../clock');
 
 const FIX = readFixture('shared_fixtures.json');
 const DENSITY = readFixture('city.json').density_kg_per_l;
@@ -33,6 +34,16 @@ class CoordinationAgent extends Agent {
   assignRoute(routeId, truckId, extra) {
     const truck = this.q.get('SELECT * FROM trucks WHERE truck_id = ?', truckId);
     this.emit('active', 'assign_crew', `${truck.crew_id} assigned to ${routeId} on ${truckId} (simulated crew task)`, extra);
+    return truck.crew_id;
+  }
+
+  /** No usable route: keep the prioritized stops pending, never dispatch without a valid route. */
+  onRouteUnavailable(stops, reasonCode, extra) {
+    const ids = stops.map((s) => s.bin_id);
+    const next = `No truck is dispatched. ${ids.length ? `${ids.join(', ')} stay prioritized as a pending collection` : 'The collection stays pending'}; B4 asks Transportation again when the service is back (or the operator presses "Plan collection now").`;
+    this.q.kvSet('pending_collection', JSON.stringify({ stop_ids: ids, reason_code: reasonCode, since: isoNow() }));
+    this.emit('waiting', 'collection_pending', `collection pending (${reasonCode}): ${ids.join(', ') || 'no stops'}`, extra);
+    return next;
   }
 
   onStopReached(binId, truckId, routeId, extra) {
@@ -106,7 +117,7 @@ class CoordinationAgent extends Agent {
 
   /** Build a snapshot from our own collection log (real local data, aggregate only). */
   summaryFromLog({ zone_id, material, hours = 24 }) {
-    const end = new Date();
+    const end = clock.date();
     const start = new Date(end.getTime() - hours * 3600_000);
     const row = this.q.get('SELECT COALESCE(SUM(weight_kg),0) AS kg FROM collection_log WHERE zone_id = ? AND material = ? AND collected_at >= ?',
       zone_id, material, isoTime(start));
@@ -242,6 +253,14 @@ class CoordinationAgent extends Agent {
       this.emit('idle', 'incident_status', `C3 status for unknown report ${p.report_id}`, ex);
       return;
     }
+    // Ignore an older status that arrives after a newer one (stale data).
+    const lastKey = `incident_status_at:${p.report_id}`;
+    const last = this.q.kvGet(lastKey);
+    if (last && Date.parse(p.observed_at) < Date.parse(last)) {
+      this.emit('idle', 'incident_status', `ignored stale C3 status for ${p.report_id} (observed ${p.observed_at} < ${last})`, ex);
+      return;
+    }
+    this.q.kvSet(lastKey, p.observed_at);
     if (p.collection_hold) {
       this.holdBin(report.bin_id, `Emergency: incident ${p.incident_state}`, ex);
     } else if (p.incident_state === 'closed') {

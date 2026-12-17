@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "waste.case.v1.json",
+  "title": "Waste case file (JSON playback and manual entry)",
+  "description": "One SCN-waste-market case. The same object is built by the manual form. The server also checks that IDs exist in the fixtures.",
+  "type": "object",
+  "required": ["case_format", "case_id", "scenario_id", "simulation_time", "inputs"],
+  "properties": {
+    "case_format": { "const": "waste.case.v1" },
+    "case_id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "scenario_id": { "enum": ["SCN-waste-market"] },
+    "relationship_id": { "const": "R06" },
+    "simulation_time": { "type": "string", "format": "date-time", "pattern": "(Z|[+-]\\d{2}:\\d{2})$", "description": "Fixed simulation clock for the run (shared test clock)." },
+    "inputs": {
+      "type": "object",
+      "required": ["truck", "bin_readings"],
+      "properties": {
+        "truck": {
+          "type": "object",
+          "required": ["truck_id", "capacity_kg"],
+          "properties": {
+            "truck_id": { "type": "string", "examples": ["TRUCK-DEMO-01"] },
+            "capacity_kg": { "type": "number", "exclusiveMinimum": 0 },
+            "load_kg": { "type": "number", "minimum": 0, "default": 0 }
+          }
+        },
+        "bin_readings": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Crew round readings ingested by B1. Containers not listed keep their fixture level.",
+          "items": {
+            "type": "object",
+            "required": ["bin_id", "fill_pct"],
+            "properties": {
+              "bin_id": { "type": "string", "examples": ["BIN-DEMO-01"] },
+              "fill_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+              "rate_pct_per_h": { "type": "number", "minimum": 0, "default": 2, "description": "Fill rate used to build the reading history B3 learns from." }
+            }
+          }
+        },
+        "road_closures": { "type": "array", "items": { "type": "string" }, "description": "Segments T2 publishes as road.closed before planning." },
+        "resident_report": {
+          "type": ["object", "null"],
+          "required": ["description", "lat", "lon"],
+          "properties": { "description": { "type": "string", "minLength": 1 }, "lat": { "type": "number" }, "lon": { "type": "number" } }
+        },
+        "horizon_h": { "type": "number", "exclusiveMinimum": 0, "default": 4 },
+        "holiday_mode": { "type": "boolean", "default": false },
+        "transportation_response": {
+          "type": "object",
+          "description": "How the simulated T5 answers in mock mode. Ignored with the live Hub (the real T5 answers).",
+          "required": ["mode"],
+          "properties": {
+            "mode": { "enum": ["route", "duplicate_stop", "unavailable"] },
+            "duplicate_stop_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "description": "Expected result, compared with the actual result after the run.",
+      "properties": {
+        "decision": { "enum": ["ROUTE_ACCEPTED", "ROUTE_REJECTED", "ROUTE_UNAVAILABLE", "NO_COLLECTION_NEEDED"] },
+        "reason_code": { "type": ["string", "null"] },
+        "requested_stop_ids": { "type": "array", "items": { "type": "string" } },
+        "repeated_stop_ids": { "type": "array", "items": { "type": "string" } },
+        "dropped_stop_ids": { "type": "array", "items": { "type": "string" } },
+        "avoid_segment_ids": { "type": "array", "items": { "type": "string" } },
+        "final_decision": { "type": "string" }
+      }
+    }
+  }
+}

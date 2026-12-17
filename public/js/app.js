@@ -90,7 +90,8 @@ function renderHeader() {
   pill.textContent = `Hub: ${h.mode}${h.connected ? '' : ' (offline)'}`;
   pill.title = `${h.hub_url}${h.last_error ? `\nlast error: ${h.last_error}` : ''}`;
   $('#holidayToggle').checked = S.holiday_mode;
-  $('#clock').textContent = S.time.replace('T', ' ').slice(0, 19);
+  $('#clock').textContent = `${S.time.replace('T', ' ').slice(0, 19)}${S.clock.simulated ? ' · simulation clock' : ''}`;
+  $('#versionTag').textContent = `v${S.version.version}${S.version.commit_short ? ` @ ${S.version.commit_short}` : ''}`;
 }
 
 function renderKpis() {
@@ -297,6 +298,23 @@ $('#resetBtn').addEventListener('click', async () => {
 });
 
 // ---------------- integration ----------------
+$('#hubCheckBtn').addEventListener('click', async () => {
+  const box = $('#hubCheck');
+  box.textContent = 'Checking…';
+  const r = await api.get('/api/hub/check');
+  box.innerHTML = `<b>${r.http_status === 200 ? '🟢 Hub reachable' : '🔴 Hub not reachable'}</b> · mode <code>${esc(r.mode)}</code> · ${esc(r.hub_url)} · cursor ${esc(r.cursor)}
+    ${r.last_error ? `· last error: ${esc(r.last_error)}` : ''}<br>Enabled relationships: ${r.enabled_rids.map((x) => `<span class="badge">${esc(x)}</span>`).join(' ')}
+    <br><span class="muted">A task or event on any other R ID is not sent; the adapter answers SERVICE_UNAVAILABLE (503) locally.</span>`;
+});
+$('#hubOutage').addEventListener('change', async (e) => {
+  try {
+    await api.post('/api/hub/outage', { on: e.target.checked });
+    $('#hubCheck').textContent = e.target.checked
+      ? 'Simulated Hub outage ON: sends retry with the same message_id (2 s, 10 s, 30 s), then fail visibly; failed events are resent when the Hub is back.'
+      : 'Hub outage OFF. Failed events are resent with the same message_id on the next poll.';
+  } catch (err) { $('#hubCheck').textContent = err.message; e.target.checked = false; }
+});
+
 async function loadIntegration() {
   const [rels, tasks] = await Promise.all([api.get('/api/relationships'), api.get('/api/tasks')]);
   $('#relTable').innerHTML = `<tr><th>R ID</th><th>Partner</th><th>Phase</th><th>Contracts (direction)</th><th>Msgs</th><th>Mock scenario</th><th>Partner test</th></tr>${

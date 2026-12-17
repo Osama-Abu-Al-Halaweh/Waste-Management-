@@ -4,6 +4,7 @@
 // (Friday, market containers, holiday mode). Simple and explainable; can be swapped for ML later.
 const { Agent } = require('../activity');
 const { isoTime } = require('../envelope');
+const { clock } = require('../clock');
 
 class PredictionAgent extends Agent {
   constructor(ctx, meta) {
@@ -32,7 +33,7 @@ class PredictionAgent extends Agent {
 
   dayFactor(bin) {
     let f = 1;
-    const day = new Date(Date.now() + 2 * 3600_000).getUTCDay(); // Hebron local day
+    const day = new Date(clock.now() + 2 * 3600_000).getUTCDay(); // Hebron local day
     if (day === 5) f *= 1.3; // Friday
     if (bin.market) f *= 1.2;
     if (this.holidayMode) f *= 1.6; // Ramadan / Eid
@@ -47,7 +48,7 @@ class PredictionAgent extends Agent {
       fill_pct: bin.fill_pct,
       rate_pct_per_h: rate,
       hours_to_full: Math.round(hours * 10) / 10,
-      predicted_full_at: isoTime(new Date(Date.now() + hours * 3600_000)),
+      predicted_full_at: isoTime(new Date(clock.now() + hours * 3600_000)),
     };
   }
 

@@ -17,7 +17,9 @@ class SimulatedPartners {
     this.energyIntakeUsedKg = 0;
     this.received = []; // what partners consumed (shown in the UI log)
     // Faults let scenarios test negative paths.
-    this.faults = { routeDuplicateStopFor: null, waterReject: false, routeFail: false };
+    this.faults = { waterReject: false, routeFail: false };
+    // correlation_id -> { mode: 'route' | 'duplicate_stop' | 'unavailable', duplicate_stop_id }
+    this.routeBehavior = new Map();
   }
 
   env(agentId, opts) {
@@ -49,6 +51,11 @@ class SimulatedPartners {
   async routePlan(req) {
     const p = req.payload;
     await later(300);
+    const behavior = this.routeBehavior.get(req.correlation_id) || { mode: 'route' };
+    if (behavior.mode === 'unavailable') {
+      this.reply(req, P.T5, 'task_ack', 'rejected', { reason_code: 'SERVICE_UNAVAILABLE' });
+      return;
+    }
     if (this.faults.routeFail || !Array.isArray(p.stops)) {
       this.reply(req, P.T5, 'task_ack', 'rejected', { reason_code: 'NO_ROUTE' });
       return;
@@ -69,9 +76,13 @@ class SimulatedPartners {
     let dist = 0;
     for (let i = 1; i < pts.length; i += 1) dist += haversineM(pts[i - 1], pts[i]);
     const ids = ordered.map((s) => s.stop_id);
-    if (this.faults.routeDuplicateStopFor === req.correlation_id && ids.length) {
-      ids.push(ids[0]); // deliberately wrong answer (once) to test B4 validation
-      this.faults.routeDuplicateStopFor = null;
+    if (behavior.mode === 'duplicate_stop' && !behavior.used && ids.length) {
+      // deliberately wrong answer (first attempt only) to test B4 validation
+      const dup = ids.includes(behavior.duplicate_stop_id) ? behavior.duplicate_stop_id : ids[0];
+      ids.push(dup);
+      const i = ordered.findIndex((s) => s.stop_id === dup);
+      pts.splice(pts.length - 1, 0, ordered[i]);
+      behavior.used = true;
     }
     this.reply(req, P.T5, 'task_status', 'completed', {
       route_id: `ROUTE-${req.task_id.slice(0, 8).toUpperCase()}`,

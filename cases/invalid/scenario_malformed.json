@@ -1,0 +1,10 @@
+{
+  "case_format": "waste.case.v1",
+  "case_id": "WASTE-MARKET-MALFORMED",
+  "scenario_id": "SCN-waste-market",
+  "simulation_time": "2026-12-05T10:42:00+02:00",
+  "inputs": {
+    "truck": { "truck_id": "TRUCK-DEMO-01", "capacity_kg": 600 }
+    "bin_readings": [ { "bin_id": "BIN-DEMO-01", "fill_pct": 96 } ]
+  }
+}

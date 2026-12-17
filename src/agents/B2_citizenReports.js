@@ -4,6 +4,7 @@
 // everything else -> B5 (local).
 const { Agent } = require('../activity');
 const { isoNow, isoTime, uuid } = require('../envelope');
+const { clock } = require('../clock');
 
 // Simple keyword classifier (Arabic + English). Placeholder for an image/text model later.
 const CATEGORY_RULES = [
@@ -80,7 +81,7 @@ class CitizenReportsAgent extends Agent {
     if (bin) {
       const dup = this.q.get(`SELECT report_id FROM reports WHERE bin_id = ? AND category = ? AND merged_into IS NULL
         AND report_state IN ('received','verified') AND created_at >= ? ORDER BY created_at LIMIT 1`,
-      bin.bin_id, cat, isoTime(new Date(Date.now() - 2 * 3600_000)));
+      bin.bin_id, cat, isoTime(new Date(clock.now() - 2 * 3600_000)));
       if (dup) {
         const merged = this.createReport({ description, lat: la, lon: lo, category: cat, waste_type: cls.waste_type, photo_name, source, bin_id: bin.bin_id, reliability: 0.5 }, ex);
         this.q.run("UPDATE reports SET merged_into = ?, report_state = 'merged' WHERE report_id = ?", dup.report_id, merged.report_id);

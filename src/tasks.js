@@ -4,6 +4,7 @@
 const config = require('./config');
 const { buildEnvelope, uuid, isoNow, isoIn, checkFields } = require('./envelope');
 const { CONTRACTS } = require('./contracts');
+const { clock } = require('./clock');
 
 class TaskTracker {
   constructor(ctx) {
@@ -39,7 +40,10 @@ class TaskTracker {
       scenario_id: scenarioId, priority, payload: fullPayload,
     });
     const sent = await this.ctx.adapter.send(env);
-    if (!sent.ok) this.update(taskId, 'failed', sent.reason_code || 'SERVICE_UNAVAILABLE');
+    if (!sent.ok) {
+      this.update(taskId, 'failed', sent.reason_code || 'SERVICE_UNAVAILABLE');
+      this.fire(this.row(taskId), null);
+    }
     return { taskId, env, sent };
   }
 
@@ -88,7 +92,7 @@ class TaskTracker {
 
   // Requests with no ack by the deadline are marked as timeout (visible), never retried blindly.
   checkTimeouts() {
-    const now = Date.now();
+    const now = clock.now();
     for (const t of this.ctx.q.all("SELECT task_id, ack_deadline FROM tasks WHERE role='requester' AND status='requested'")) {
       if (t.ack_deadline && Date.parse(t.ack_deadline) < now) this.update(t.task_id, 'timeout', 'TIMEOUT');
     }

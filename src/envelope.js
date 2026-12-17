@@ -2,6 +2,7 @@
 // Builds outgoing envelopes and validates incoming ones.
 const crypto = require('node:crypto');
 const config = require('./config');
+const { clock } = require('./clock');
 
 const MODULE_IDS = ['transportation', 'emergency', 'healthcare', 'water', 'energy', 'waste', 'agriculture', 'education', 'platform'];
 const MESSAGE_TYPES = ['event', 'task_request', 'task_ack', 'task_status', 'agent_activity'];
@@ -18,15 +19,15 @@ const ISO_OFFSET_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:
 const uuid = () => crypto.randomUUID();
 
 // ISO 8601 with an explicit offset, e.g. 2026-12-11T20:15:00+02:00
-function isoTime(date = new Date(), offsetMin = config.TZ_OFFSET_MIN) {
+function isoTime(date = clock.date(), offsetMin = config.TZ_OFFSET_MIN) {
   const local = new Date(date.getTime() + offsetMin * 60_000);
   const sign = offsetMin >= 0 ? '+' : '-';
   const abs = Math.abs(offsetMin);
   const off = `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
   return local.toISOString().replace(/\.\d{3}Z$/, off);
 }
-const isoNow = () => isoTime(new Date());
-const isoIn = (ms) => isoTime(new Date(Date.now() + ms));
+const isoNow = () => isoTime(clock.date());
+const isoIn = (ms) => isoTime(new Date(clock.now() + ms));
 
 function isTime(v) {
   return typeof v === 'string' && ISO_OFFSET_RE.test(v) && !Number.isNaN(Date.parse(v));
@@ -91,7 +92,7 @@ function buildEnvelope(opts) {
  * Validate the common envelope fields. Payload rules are checked by contracts.js.
  * Returns an array of error strings (empty = valid).
  */
-function validateEnvelope(env, { now = Date.now() } = {}) {
+function validateEnvelope(env, { now = clock.now() } = {}) {
   const e = [];
   if (!env || typeof env !== 'object') return ['envelope must be a JSON object'];
   if (env.schema_version !== '3.0') e.push('schema_version must be "3.0"');

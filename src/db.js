@@ -13,6 +13,7 @@ const { DatabaseSync } = require('node:sqlite');
 
 const config = require('./config');
 const { isoTime } = require('./envelope');
+const { clock } = require('./clock');
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS zones (zone_id TEXT PRIMARY KEY, name TEXT, lat REAL, lon REAL);
@@ -57,6 +58,8 @@ CREATE TABLE IF NOT EXISTS intake_loads (load_id TEXT PRIMARY KEY, material TEXT
   destination_facility_id TEXT, approval_ref TEXT, task_id TEXT, state TEXT, accepted_weight_kg REAL, updated_at TEXT);
 CREATE TABLE IF NOT EXISTS operator_approvals (approval_ref TEXT PRIMARY KEY, subject_id TEXT, kind TEXT,
   approved_by TEXT, approved_at TEXT);
+CREATE TABLE IF NOT EXISTS case_runs (run_id TEXT PRIMARY KEY, case_id TEXT, source TEXT, file_name TEXT,
+  created_at TEXT, result TEXT);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
 `;
 
@@ -73,7 +76,7 @@ function binStatus(fill) {
 
 function seed(db) {
   const city = readFixture('city.json');
-  const now = Date.now();
+  const now = clock.now();
   const insZone = db.prepare('INSERT INTO zones VALUES (?,?,?,?)');
   city.zones.forEach((z) => insZone.run(z.zone_id, z.name, z.lat, z.lon));
 
@@ -119,7 +122,7 @@ function open(file = config.DB_FILE) {
 function reset(db) {
   const tables = ['zones', 'bins', 'bin_readings', 'trucks', 'facilities', 'road_state', 'reports', 'routes', 'tasks',
     'messages', 'activity', 'collection_log', 'collection_summaries', 'medical_pickups', 'organic_pickups',
-    'intake_loads', 'operator_approvals', 'kv'];
+    'intake_loads', 'operator_approvals', 'case_runs', 'kv'];
   for (const t of tables) db.exec(`DELETE FROM ${t}`);
   seed(db);
 }
