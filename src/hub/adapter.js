@@ -63,6 +63,9 @@ class HubAdapter {
   }
 
   async start() {
+    // The mock Hub lives in memory and starts empty on every launch, so a cursor saved by an
+    // earlier run would skip new messages. A real Hub keeps its log, so its cursor is kept.
+    if (this.mode === 'mock') this.ctx.q.kvSet('hub_cursor', '0');
     await this.health();
     await this.registerAgents();
     for (const a of WASTE_AGENTS) this.ctx.activity.emit(a.agent_id, 'idle', 'startup', `${a.display_name} agent started`);

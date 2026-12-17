@@ -66,3 +66,26 @@ test('stale traffic (valid_until passed) is ignored', async () => {
   assert.equal((await ctx.adapter.receive(env)).code, 200);
   assert.notEqual(ctx.q.get("SELECT congestion_state FROM road_state WHERE segment_id = 'SEG-DEMO-01'").congestion_state, 'high');
 });
+
+test('restart with an existing database: stale mock-Hub cursor and road version do not block the next run', async () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const file = path.join(os.tmpdir(), `waste-restart-${process.pid}.db`);
+  for (const ext of ['', '-wal', '-shm']) fs.rmSync(file + ext, { force: true });
+  const text = fs.readFileSync(path.join(__dirname, '..', 'cases', 'scenario_success.json'), 'utf8');
+  const first = createApp({ dbFile: file });
+  await first.start();
+  assert.equal((await first.cases.runText(text)).comparison.pass, true); // raises road_state_version
+  first.q.kvSet('hub_cursor', '57'); // as if an earlier session had read 57 messages
+  first.stop();
+  const second = createApp({ dbFile: file });
+  await second.start();
+  try {
+    const r = await second.cases.runText(text);
+    assert.equal(r.comparison.pass, true);
+  } finally {
+    second.stop();
+    for (const ext of ['', '-wal', '-shm']) fs.rmSync(file + ext, { force: true });
+  }
+});

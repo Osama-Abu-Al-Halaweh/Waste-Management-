@@ -12,7 +12,9 @@ class SimulatedPartners {
   constructor(hub, ctx) {
     this.hub = hub;
     this.ctx = ctx;
-    this.roadVersion = 1;
+    // T2 owns a monotonic road_state_version. The mock continues from the last version this module
+    // has seen, so a restart never produces an "older" version that B4 would correctly ignore.
+    this.roadVersion = Number(ctx.q.kvGet('road_state_version', '1')) || 1;
     this.closed = new Set();
     this.energyIntakeUsedKg = 0;
     this.received = []; // what partners consumed (shown in the UI log)
