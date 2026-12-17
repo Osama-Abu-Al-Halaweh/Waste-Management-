@@ -7,6 +7,7 @@
 // - every run starts from the same clean state, so cases can run in any order after a reset
 // - a malformed or invalid file is rejected BEFORE anything changes, with a clear error
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const path = require('node:path');
 const config = require('./config');
 const { clock } = require('./clock');
@@ -265,7 +266,9 @@ class CaseRunner {
       ctx.q.run('INSERT INTO case_runs (run_id, case_id, source, file_name, created_at, result) VALUES (?,?,?,?,?,?)',
         run_id, c.case_id, source, file_name, isoNow(), JSON.stringify(result));
       ctx.q.kvSet(`case_last:${source}`, run_id);
-      result.equivalence = this.equivalence();
+      ctx.q.kvSet('case_last:any', run_id);
+      ctx.q.kvSet(`case_same_inputs:${source}:${inputsKey(result)}`, run_id);
+      result.equivalence = this.equivalence(result);
       return result;
     } finally {
       this.running = false;
@@ -373,21 +376,35 @@ class CaseRunner {
       const id = this.ctx.q.kvGet(`case_last:${s}`);
       if (id) { try { out[s] = this.getRun(id); } catch { /* reset */ } }
     }
-    out.equivalence = this.equivalence();
+    const lastId = this.ctx.q.kvGet('case_last:any');
+    let last = null;
+    if (lastId) { try { last = this.getRun(lastId); } catch { /* reset */ } }
+    out.equivalence = last ? this.equivalence(last) : null;
     return out;
   }
 
-  /** Compare the latest JSON run with the latest manual run. */
-  equivalence() {
-    const ids = { json: this.ctx.q.kvGet('case_last:json'), manual: this.ctx.q.kvGet('case_last:manual') };
-    if (!ids.json || !ids.manual) return null;
-    let j;
-    let m;
-    try { j = this.getRun(ids.json); m = this.getRun(ids.manual); } catch { return null; }
-    const sameInputs = JSON.stringify({ ...j.inputs, sim: j.simulation_time }) === JSON.stringify({ ...m.inputs, sim: m.simulation_time });
+  /**
+   * Compare a run with the latest run of the other method (JSON or manual) that used the same inputs and
+   * simulation time. Returns null when the other method has not run these inputs yet, so runs of different
+   * cases are never reported as "different".
+   */
+  equivalence(run) {
+    if (!run) return null;
+    const other = run.source === 'manual' ? 'json' : 'manual';
+    const otherId = this.ctx.q.kvGet(`case_same_inputs:${other}:${inputsKey(run)}`);
+    if (!otherId) return null;
+    let o;
+    try { o = this.getRun(otherId); } catch { return null; }
+    const [j, m] = run.source === 'manual' ? [o, run] : [run, o];
+    const sameInputs = inputsKey(j) === inputsKey(m);
     const sameDecision = JSON.stringify(j.signature) === JSON.stringify(m.signature);
     return { json_run_id: j.run_id, manual_run_id: m.run_id, json_case_id: j.case_id, same_inputs: sameInputs, same_decision: sameDecision };
   }
+}
+
+/** Key of the inputs a run used (inputs + simulation time), to find the same inputs run by the other method. */
+function inputsKey(run) {
+  return crypto.createHash('sha256').update(JSON.stringify({ ...run.inputs, sim: run.simulation_time })).digest('hex').slice(0, 24);
 }
 
 module.exports = { CaseRunner, CaseError, parseCaseText, validateCase, normalizeInputs, decisionSignature, CASE_FORMAT };

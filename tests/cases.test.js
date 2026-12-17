@@ -70,6 +70,25 @@ test('manual entry with the same inputs gives the same decision as JSON playback
   }
 });
 
+test('JSON vs manual comparison only pairs runs with the same inputs', async () => {
+  // inputs no other test has used, so earlier runs in this file cannot match
+  const base = JSON.parse(read('scenario_success.json'));
+  const success = { ...base, case_id: 'UNIQUE-SUCCESS', inputs: { ...base.inputs, horizon_h: 5 } };
+  const dupBase = JSON.parse(read('scenario_duplicate_stop.json'));
+  const dup = { ...dupBase, case_id: 'UNIQUE-DUP', inputs: { ...dupBase.inputs, horizon_h: 5 } };
+  delete success.expected; delete dup.expected;
+  const manualOf = (c) => ({ case_format: c.case_format, case_id: 'MANUAL-ENTRY', scenario_id: c.scenario_id, simulation_time: c.simulation_time, inputs: c.inputs });
+  await ctx.cases.run(manualOf(dup), { source: 'manual' });
+  // a different case afterwards: no manual run with these inputs, so no comparison (not a false "different")
+  const j1 = await ctx.cases.run(success, { source: 'json', file_name: 'unique_success.json' });
+  assert.equal(j1.equivalence, null);
+  // the earlier manual run of the duplicate-stop inputs is found again when the same JSON runs
+  const j2 = await ctx.cases.run(dup, { source: 'json', file_name: 'unique_dup.json' });
+  assert.equal(j2.equivalence.same_inputs, true);
+  assert.equal(j2.equivalence.same_decision, true);
+  assert.equal(ctx.cases.lastRuns().equivalence.same_decision, true);
+});
+
 test('fixed simulation time is used for the run', async () => {
   const r = await ctx.cases.runText(read('scenario_success.json'));
   assert.equal(r.simulation_time, '2026-12-05T10:42:00+02:00');
