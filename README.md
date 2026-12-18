@@ -20,8 +20,8 @@ contributions: [CONTRIBUTIONS.md](CONTRIBUTIONS.md)
 | | |
 |---|---|
 | Repository | https://github.com/Osama-Abu-Al-Halaweh/Waste-Management- (**public**, no access request needed) |
-| Release tag for review | **`v2.1.0`** → [Releases](https://github.com/Osama-Abu-Al-Halaweh/Waste-Management-/releases) (previous: `v2.0.0`) |
-| Code commit the evidence was generated from | **`fda4d70d9d48b9c4fbb8c594abe77fce4c02852e`** (the tag adds only evidence, screenshots and docs on top of it) |
+| Release tag for review | **`v2.2.0`** → [Releases](https://github.com/Osama-Abu-Al-Halaweh/Waste-Management-/releases) (previous: `v2.1.0`, `v2.0.0`) |
+| Code commit the evidence was generated from | **`48c9bf655e01b1ea7130379751d17d485f615865`** (the tag adds only evidence, screenshots and docs on top of it) |
 | Demo | local (below); the version and commit are shown in the page header and in every run log |
 | Language | **English / العربية** — button at the top right switches the whole interface; Arabic is right-to-left |
 
@@ -41,7 +41,7 @@ Open **http://localhost:4007** → tab **▶ Case Runner**. Press **عربي** (
 **English** to switch back; the browser remembers the choice.
 
 ```bash
-npm test                                   # 36 automated tests (PowerShell: npm.cmd test)
+npm test                                   # 37 automated tests (PowerShell: npm.cmd test)
 npm run case -- cases/scenario_success.json   # run a case file against the running server (CLI)
 npm run evidence                           # regenerate docs/TEST_RESULTS.md and docs/evidence/
 npm run reset                              # delete the local database (re-seeded on next start)
@@ -80,7 +80,7 @@ clock), so the time of day never changes the outcome. Before every run the modul
 through T2 events), so cases can run in any order. Format: [`schemas/case.v1.json`](schemas/case.v1.json).
 With the live Hub, `transportation_response` is ignored and the real T5 answers.
 
-### Expected vs actual (from commit `fda4d70`)
+### Expected vs actual (from commit `48c9bf6`)
 
 | Case | Expected | Actual | Result |
 |---|---|---|---|
@@ -92,7 +92,7 @@ With the live Hub, `transportation_response` is ignored and the real T5 answers.
 | manual entry = JSON | same decision for the same inputs (3 cases) | same | ✅ |
 
 Full table, run logs and transcript: **[docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)** ·
-screenshots: **[docs/screenshots/](docs/screenshots/)** (01–09 English, 10–12 Arabic).
+screenshots: **[docs/screenshots/](docs/screenshots/)** (01–09 and 13 English, 10–12 Arabic; 13 = picking the report location on the map).
 
 ## 4. The five agents
 
@@ -223,7 +223,7 @@ public/                               dashboard (HTML/CSS/JS), Leaflet in public
 data/fixtures/                        synthetic Hebron data + shared fixtures
 schemas/                              JSON Schema: envelope, Waste payloads, case files
 docs/                                 TEST_RESULTS, evidence/, screenshots/, API_EXAMPLES, INTEGRATION_HANDOFF
-tests/                                node:test suites (36 tests)
+tests/                                node:test suites (37 tests)
 tools/                                evidence generator, CLI case runner, schema/example generators
 ```
 

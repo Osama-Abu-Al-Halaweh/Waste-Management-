@@ -1,0 +1,51 @@
+Windows laptop check, v2.2.0 (code commit 48c9bf6) - 2026-12-19
+Node.js v24.22.1 on Windows. Plain copy of the commit (not a git checkout), so the server reports commit n/a.
+
+> node --test
+ℹ tests 37
+ℹ pass 37
+ℹ fail 0
+
+> node tools/run-case.js cases/scenario_duplicate_stop.json
+WASTE-MARKET-DUPLICATE-STOP  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_REJECTED (INVALID_INPUT)
+repeated : BIN-DEMO-03
+reason   : Route ROUTE-F9135F05 rejected: stop BIN-DEMO-03 appears 2 times. Every requested stop must appear exactly once, on the current road version, within truck capacity (R06 acceptance), so B4 does not dispatch the truck.
+next     : B4 asks T5 for a new route once (same stops, new task_id). The truck stays at the depot until a valid route arrives.
+final    : ROUTE_ACCEPTED ROUTE-9A42E377
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+> node tools/run-case.js cases/scenario_unavailable.json
+WASTE-MARKET-T5-UNAVAILABLE  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_UNAVAILABLE (SERVICE_UNAVAILABLE)
+reason   : The Transportation route service is unavailable, so no route can be requested right now.
+next     : No truck is dispatched. BIN-DEMO-01, BIN-DEMO-03, BIN-DEMO-04 stay prioritized as a pending collection; B4 asks Transportation again when the service is back (or the operator presses "Plan collection now").
+final    : ROUTE_UNAVAILABLE
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+> node tools/run-case.js cases/scenario_success.json
+WASTE-MARKET-SUCCESS  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_ACCEPTED
+reason   : Every requested stop appears exactly once, the route uses road version 8 and avoids SEG-DEMO-01, and the planned load 585 kg is within 600 kg.
+next     : B5 assigns CREW-DEMO-01 to ROUTE-F2C0C33B; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s.
+final    : ROUTE_ACCEPTED ROUTE-F2C0C33B
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+> node tools/run-case.js cases/invalid/scenario_malformed.json
+INVALID_JSON: The file is not valid JSON at line 8, column 5: Expected ',' or '}' after property value. Nothing was changed; the previous result is kept.
+----
+> node tools/run-case.js cases/scenario_success.json
+WASTE-MARKET-SUCCESS  (2026-12-05T10:42:00+02:00, commit n/a)
+decision : ROUTE_ACCEPTED
+reason   : Every requested stop appears exactly once, the route uses road version 9 and avoids SEG-DEMO-01, and the planned load 585 kg is within 600 kg.
+next     : B5 assigns CREW-DEMO-01 to ROUTE-065F948C; TRUCK-DEMO-01 leaves the depot and publishes waste.fleet.position every 2 s.
+final    : ROUTE_ACCEPTED ROUTE-065F948C
+agents   : B1✔ B2✔ B3✔ B4✔ B5✔
+expected : PASS
+----
+POST /api/reports with 5-decimal map coordinates: HTTP 201
+GET /api/version: {"app":"palestine-smart-waste","version":"2.2.0","commit":null,"commit_short":null}
+report map in page: True; lat step=any: True

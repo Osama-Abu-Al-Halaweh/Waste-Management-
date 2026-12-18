@@ -1,5 +1,5 @@
 {
-  "run_id": "d600d215-b2dc-48c9-b640-c464b1e355b7",
+  "run_id": "ee7045cc-0e5c-4051-b1c5-306ba6a22a09",
   "source": "json",
   "file_name": "scenario_unavailable.json",
   "case_id": "WASTE-MARKET-T5-UNAVAILABLE",
@@ -9,14 +9,14 @@
   "hub_mode": "mock",
   "version": {
     "app": "palestine-smart-waste",
-    "version": "2.1.0",
-    "commit": "fda4d70d9d48b9c4fbb8c594abe77fce4c02852e",
-    "commit_short": "fda4d70"
+    "version": "2.2.0",
+    "commit": "48c9bf655e01b1ea7130379751d17d485f615865",
+    "commit_short": "48c9bf6"
   },
   "simulation_time": "2026-12-05T10:42:00+02:00",
-  "started_at": "2026-12-17T23:07:39.636Z",
-  "finished_at": "2026-12-17T23:07:40.342Z",
-  "correlation_id": "3555f517-a3b7-4c46-af25-234dcd0f2047",
+  "started_at": "2026-12-18T22:12:54.782Z",
+  "finished_at": "2026-12-18T22:12:55.488Z",
+  "correlation_id": "8f9ab4cb-4bcc-48dd-8275-084a9342e6b5",
   "inputs": {
     "truck": {
       "truck_id": "TRUCK-DEMO-01",
@@ -80,7 +80,7 @@
     }
   ],
   "resident_report": {
-    "report_id": "RPT-F10860FB",
+    "report_id": "RPT-4E7E2E2B",
     "category": "overflowing",
     "bin_id": "BIN-DEMO-01",
     "report_state": "received",
@@ -252,21 +252,21 @@
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "report_received",
-          "summary": "RPT-F10860FB: overflowing at BIN-DEMO-01",
+          "summary": "RPT-4E7E2E2B: overflowing at BIN-DEMO-01",
           "counterpart_agent_id": null
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "sending",
           "action": "local_handoff",
-          "summary": "RPT-F10860FB (overflowing) needs follow-up",
+          "summary": "RPT-4E7E2E2B (overflowing) needs follow-up",
           "counterpart_agent_id": "waste.coordination"
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "idle",
           "action": "report_done",
-          "summary": "RPT-F10860FB handled",
+          "summary": "RPT-4E7E2E2B handled",
           "counterpart_agent_id": null
         }
       ]
@@ -416,14 +416,14 @@
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "local_receive",
-          "summary": "RPT-F10860FB (overflowing) needs follow-up",
+          "summary": "RPT-4E7E2E2B (overflowing) needs follow-up",
           "counterpart_agent_id": "waste.citizen-reports"
         },
         {
           "at": "2026-12-05T10:42:00+02:00",
           "status": "processing",
           "action": "report_followup",
-          "summary": "RPT-F10860FB: BIN-DEMO-01 added to next collection",
+          "summary": "RPT-4E7E2E2B: BIN-DEMO-01 added to next collection",
           "counterpart_agent_id": null
         },
         {
@@ -455,12 +455,12 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "a200a614-e296-4774-9bc5-cd5436db2f93",
+        "message_id": "e71abf14-a118-4795-84ce-f4a344c50416",
         "message_type": "event",
         "source_module": "transportation",
         "source_agent_id": "transportation.road-status",
         "target_module": "waste",
-        "correlation_id": "3555f517-a3b7-4c46-af25-234dcd0f2047",
+        "correlation_id": "8f9ab4cb-4bcc-48dd-8275-084a9342e6b5",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
@@ -486,12 +486,12 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "4f070923-64f1-4b13-ba5b-bc582b0f64bb",
+        "message_id": "6c59d46c-d99e-4a68-9a5d-de38bdd30409",
         "message_type": "task_request",
         "source_module": "waste",
         "source_agent_id": "waste.route-planning",
         "target_module": "transportation",
-        "correlation_id": "3555f517-a3b7-4c46-af25-234dcd0f2047",
+        "correlation_id": "8f9ab4cb-4bcc-48dd-8275-084a9342e6b5",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
@@ -529,7 +529,7 @@
           ]
         },
         "relationship_id": "R06",
-        "task_id": "d4563b71-7ab3-4191-aa65-71a3d96231d6",
+        "task_id": "5443170a-fa42-4003-a65b-62da7ec863e1",
         "scenario_id": "SCN-waste-market"
       }
     },
@@ -544,12 +544,12 @@
       "at": "2026-12-05T10:42:00+02:00",
       "body": {
         "schema_version": "3.0",
-        "message_id": "bfc70555-b761-49bd-8d95-92a1d6e310df",
+        "message_id": "06f839b7-07f5-4e84-9383-e819bf57a57e",
         "message_type": "task_ack",
         "source_module": "transportation",
         "source_agent_id": "transportation.transportation-coordination",
         "target_module": "waste",
-        "correlation_id": "3555f517-a3b7-4c46-af25-234dcd0f2047",
+        "correlation_id": "8f9ab4cb-4bcc-48dd-8275-084a9342e6b5",
         "timestamp": "2026-12-05T10:42:00+02:00",
         "simulated": true,
         "payload": {
@@ -557,7 +557,7 @@
           "reason_code": "SERVICE_UNAVAILABLE"
         },
         "relationship_id": "R06",
-        "task_id": "d4563b71-7ab3-4191-aa65-71a3d96231d6",
+        "task_id": "5443170a-fa42-4003-a65b-62da7ec863e1",
         "status": "rejected",
         "scenario_id": "SCN-waste-market"
       }
@@ -590,7 +590,7 @@
       {
         "attempt": 1,
         "at": "2026-12-05T10:42:00+02:00",
-        "task_id": "d4563b71-7ab3-4191-aa65-71a3d96231d6",
+        "task_id": "5443170a-fa42-4003-a65b-62da7ec863e1",
         "requested_stop_ids": [
           "BIN-DEMO-01",
           "BIN-DEMO-03",
