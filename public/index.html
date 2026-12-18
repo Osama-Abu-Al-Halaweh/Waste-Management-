@@ -109,8 +109,8 @@
               <label class="check"><input type="checkbox" name="has_report" checked> <span data-i18n="m.report">Resident report</span></label>
               <label><span data-i18n="m.report_text">Report text</span> <input name="report_description" value="Garbage piled next to the container at the vegetable market, lots of cardboard boxes"></label>
               <div class="row">
-                <label><span data-i18n="m.lat">Report lat</span> <input name="report_lat" type="number" step="0.0001" value="31.5301"></label>
-                <label><span data-i18n="m.lon">Report lon</span> <input name="report_lon" type="number" step="0.0001" value="35.1001"></label>
+                <label><span data-i18n="m.lat">Report lat</span> <input name="report_lat" type="number" step="any" value="31.5301"></label>
+                <label><span data-i18n="m.lon">Report lon</span> <input name="report_lon" type="number" step="any" value="35.1001"></label>
               </div>
               <div class="row">
                 <label><span data-i18n="m.t5">How T5 answers (mock Hub)</span>
@@ -161,15 +161,19 @@
       <div class="grid-3">
         <div class="card">
           <h2><span data-i18n="rc.report">Report a problem</span> <span class="tag" data-i18n="rc.resident">Resident</span></h2>
-          <p class="muted" data-i18n="rc.report_note">Handled by B2 Citizen Reports. Click the map on the Dashboard to pick a location, or choose a container.</p>
+          <p class="muted" data-i18n="rc.report_note">Handled by B2 Citizen Reports. Pick the location on the map below, or choose a container.</p>
           <form id="reportForm" class="form">
             <label><span data-i18n="rc.desc">Description (Arabic or English)</span>
               <textarea name="description" rows="3" placeholder="e.g. الحاوية مليانة وفي كرتون جنبها" required></textarea></label>
             <label><span data-i18n="rc.near">Near container</span>
               <select name="bin" id="reportBin"></select></label>
+            <div class="pick-map">
+              <div id="reportMap" class="mini-map" dir="ltr"></div>
+              <p class="muted" id="reportMapHint" data-i18n="rc.map_hint">Click the map where the problem is, or click a container. You can drag the 📍 pin.</p>
+            </div>
             <div class="row">
-              <label><span data-i18n="rc.lat">Lat</span> <input name="lat" step="0.0001" type="number" required></label>
-              <label><span data-i18n="rc.lon">Lon</span> <input name="lon" step="0.0001" type="number" required></label>
+              <label><span data-i18n="rc.lat">Lat</span> <input name="lat" step="any" type="number" min="-90" max="90" required></label>
+              <label><span data-i18n="rc.lon">Lon</span> <input name="lon" step="any" type="number" min="-180" max="180" required></label>
             </div>
             <label><span data-i18n="rc.photo">Photo (name only, demo)</span> <input name="photo_name" placeholder="photo.jpg"></label>
             <button class="btn" data-i18n="rc.send">Send report</button>

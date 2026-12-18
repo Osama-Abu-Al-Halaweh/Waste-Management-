@@ -28,6 +28,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b));
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${b.dataset.tab}`));
   if (b.dataset.tab === 'dashboard' && map) setTimeout(() => map.invalidateSize(), 50);
+  if (b.dataset.tab === 'actions') showReportMap();
   if (b.dataset.tab === 'integration') loadIntegration();
   if (b.dataset.tab === 'scenarios') loadScenarios();
 }));
@@ -43,17 +44,103 @@ function initMap() {
   map = L.map('map').setView([31.535, 35.094], 15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
   for (const k of ['bins', 'trucks', 'routes', 'roads', 'facilities']) layers[k] = L.layerGroup().addTo(map);
+  for (const k of ['reports']) layers[k] = L.layerGroup().addTo(map);
+  // Click on the dashboard map: offer to report a problem at that spot.
   map.on('click', (e) => {
-    const f = $('#reportForm');
-    f.lat.value = e.latlng.lat.toFixed(5);
-    f.lon.value = e.latlng.lng.toFixed(5);
-    $('#reportResult').textContent = t('dash.picked', { lat: f.lat.value, lon: f.lon.value });
+    const { lat, lng } = e.latlng;
+    const box = document.createElement('div');
+    box.className = 'pick-popup';
+    box.innerHTML = `<div class="muted" dir="ltr">${lat.toFixed(5)}, ${lng.toFixed(5)}</div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = t('dash.report_here');
+    btn.addEventListener('click', () => {
+      map.closePopup();
+      document.querySelector('.tab[data-tab="actions"]').click();
+      setReportPoint(lat, lng, '');
+      $('#reportForm').description.focus();
+    });
+    box.appendChild(btn);
+    L.popup().setLatLng(e.latlng).setContent(box).openOn(map);
   });
+}
+
+// ---------------- report location picker (Residents & Crew) ----------------
+let rmap = null;
+let rpin = null;
+let rbins = null;
+let rreports = null;
+const pinIcon = () => L.divIcon({ className: 'pin-icon', html: '📍', iconSize: [28, 28], iconAnchor: [14, 26] });
+
+function showReportMap() {
+  if (!window.L) {
+    $('#reportMap').innerHTML = `<div class="map-fallback">${t('dash.map_fallback')}</div>`;
+    return;
+  }
+  if (!rmap) {
+    rmap = L.map('reportMap').setView([31.535, 35.094], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(rmap);
+    rreports = L.layerGroup().addTo(rmap);
+    rbins = L.layerGroup().addTo(rmap);
+    rmap.on('click', (e) => setReportPoint(e.latlng.lat, e.latlng.lng, ''));
+    drawReportMap();
+    const f = $('#reportForm');
+    setTimeout(() => {
+      rmap.invalidateSize();
+      if (S && S.bins.length) rmap.fitBounds(S.bins.map((x) => [x.lat, x.lon]), { padding: [20, 20] });
+      if (f.lat.value && f.lon.value) setReportPoint(Number(f.lat.value), Number(f.lon.value), f.bin.value);
+    }, 60);
+    return;
+  }
+  setTimeout(() => rmap.invalidateSize(), 50);
+}
+
+/** Put the report location on the form and the pin (from a map click, a container, a drag or typed values). */
+function setReportPoint(lat, lon, binId) {
+  const f = $('#reportForm');
+  f.lat.value = Number(lat).toFixed(5);
+  f.lon.value = Number(lon).toFixed(5);
+  if (binId !== undefined) f.bin.value = binId;
+  $('#reportMapHint').textContent = t('rc.picked', { lat: f.lat.value, lon: f.lon.value });
+  $('#reportMapHint').classList.add('ok');
+  if (!rmap) return;
+  const ll = [Number(f.lat.value), Number(f.lon.value)];
+  if (!rpin) {
+    rpin = L.marker(ll, { icon: pinIcon(), draggable: true, zIndexOffset: 1000 }).addTo(rmap);
+    rpin.on('dragend', () => { const p = rpin.getLatLng(); setReportPoint(p.lat, p.lng, ''); });
+  } else rpin.setLatLng(ll);
+  if (!rmap.getBounds().contains(ll)) rmap.panTo(ll);
+}
+
+function drawReportMap() {
+  if (!rmap || !S) return;
+  rbins.clearLayers();
+  for (const b of S.bins) {
+    L.circleMarker([b.lat, b.lon], { radius: 8, color: '#fff', weight: 2, fillColor: b.collection_hold ? '#7f8c8d' : STATUS_COLOR[b.status] || '#52b788', fillOpacity: 0.9 })
+      .bindTooltip(`<b>${esc(b.bin_id)}</b> ${esc(b.name)}`)
+      .on('click', (e) => { L.DomEvent.stopPropagation(e); setReportPoint(b.lat + 0.0001, b.lon + 0.0001, b.bin_id); })
+      .addTo(rbins);
+  }
+  drawReportMarkers(rreports);
+}
+
+/** Open resident reports as small markers, so a sent report shows up where it was reported. */
+function drawReportMarkers(group) {
+  if (!group || !S) return;
+  group.clearLayers();
+  for (const r of S.reports) {
+    if (r.lat == null || r.lon == null || r.merged_into || !['received', 'verified'].includes(r.report_state)) continue;
+    L.marker([r.lat, r.lon], { icon: L.divIcon({ className: 'report-icon', html: '❗', iconSize: [18, 18] }), interactive: true })
+      .bindTooltip(`<b>${esc(r.report_id)}</b> · ${esc(r.category)}<br>${esc(r.description)}`)
+      .addTo(group);
+  }
 }
 
 function drawMap() {
   if (!map || !S) return;
   Object.values(layers).forEach((l) => l.clearLayers());
+  drawReportMarkers(layers.reports);
   for (const b of S.bins) {
     const color = b.collection_hold ? '#7f8c8d' : STATUS_COLOR[b.status] || '#52b788';
     L.circleMarker([b.lat, b.lon], { radius: 9 + b.fill_pct / 14, color: b.collection_hold ? '#333' : '#fff', weight: 2, dashArray: b.collection_hold ? '3 3' : null, fillColor: color, fillOpacity: 0.9 })
@@ -237,6 +324,8 @@ function fillSelects() {
     $('#reportBin').innerHTML = `<option value="">${t('rc.pick')}</option>${opts}`;
     $('#summaryZone').innerHTML = S.zones.map((z) => `<option value="${esc(z.zone_id)}">${esc(z.zone_id)} ${esc(z.name)}</option>`).join('');
   }
+  $('#reportBin').options[0].textContent = t('rc.pick');
+  drawReportMap();
 }
 
 function renderLists() {
@@ -255,8 +344,20 @@ function renderLists() {
 $('#fillRange').addEventListener('input', (e) => { $('#fillVal').textContent = e.target.value; });
 $('#reportBin').addEventListener('change', (e) => {
   const b = S.bins.find((x) => x.bin_id === e.target.value);
-  if (b) { $('#reportForm').lat.value = (b.lat + 0.0001).toFixed(5); $('#reportForm').lon.value = (b.lon + 0.0001).toFixed(5); }
+  if (b) { setReportPoint(b.lat + 0.0001, b.lon + 0.0001, b.bin_id); return; }
+  // "(pick on map)": point at the map
+  const m = $('#reportMap');
+  m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash');
+  $('#reportMapHint').textContent = t('rc.map_hint');
+  $('#reportMapHint').classList.remove('ok');
 });
+for (const name of ['lat', 'lon']) {
+  $('#reportForm')[name].addEventListener('change', () => {
+    const f = $('#reportForm');
+    if (f.lat.value && f.lon.value) setReportPoint(Number(f.lat.value), Number(f.lon.value), '');
+  });
+}
 $('#reportForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;

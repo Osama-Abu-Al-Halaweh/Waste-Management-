@@ -209,5 +209,17 @@ html[lang="ar"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Ari
 [dir="rtl"] .agent-trace ol { padding-left: 0; padding-right: 18px; }
 [dir="rtl"] .check.inline { margin-left: 0; margin-right: 10px; }
 /* code, JSON, IDs and the map keep left-to-right */
-[dir="rtl"] #map, [dir="rtl"] #caseText, [dir="rtl"] pre, [dir="rtl"] code, [dir="rtl"] .flow { direction: ltr; }
+[dir="rtl"] #map, [dir="rtl"] #reportMap, [dir="rtl"] #caseText, [dir="rtl"] pre, [dir="rtl"] code, [dir="rtl"] .flow { direction: ltr; }
 [dir="rtl"] #caseText, [dir="rtl"] pre { text-align: left; }
+
+/* ---------- report location picker ---------- */
+.pick-map { display: flex; flex-direction: column; gap: 4px; }
+.mini-map { height: 240px; border-radius: 8px; border: 1px solid var(--line); background: var(--mint); cursor: crosshair; }
+.mini-map.flash { animation: mapflash 1.2s ease-out 2; }
+@keyframes mapflash { 0% { box-shadow: 0 0 0 0 rgba(82,183,136,.9); } 100% { box-shadow: 0 0 0 10px rgba(82,183,136,0); } }
+#reportMapHint { margin: 0; }
+#reportMapHint.ok { color: var(--green); font-weight: 600; }
+.pin-icon { font-size: 26px; line-height: 28px; text-align: center; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.report-icon { font-size: 15px; line-height: 18px; text-align: center; }
+.pick-popup { display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 170px; }
+.pick-popup .btn { padding: 6px 10px; font-size: 13px; }
