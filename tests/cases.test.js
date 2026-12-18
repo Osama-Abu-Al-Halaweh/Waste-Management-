@@ -95,3 +95,12 @@ test('fixed simulation time is used for the run', async () => {
   const req = r.partner_messages.find((m) => m.message_type === 'task_request');
   assert.ok(req.body.timestamp.startsWith('2026-12-05T10:4'), `request timestamp ${req.body.timestamp}`);
 });
+
+test('report form accepts map-picked coordinates (5 decimals)', () => {
+  // A map click fills 5 decimals; a step of 0.0001 made the browser block the submit.
+  const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  for (const name of ['lat', 'lon', 'report_lat', 'report_lon']) {
+    const tag = html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))[0];
+    assert.match(tag, /step="any"/, `${name} must accept any number of decimals`);
+  }
+});
